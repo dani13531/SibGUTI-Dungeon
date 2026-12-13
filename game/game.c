@@ -72,6 +72,7 @@ int run_game(int size, int start_floor) {
         ActionResult res = game_handle_input(&level_map, user_ch);
 
         if (res == ACTION_NEXT_FLOOR) {
+            clear_output();
             player = level_map.player;
             int next_floor = level_map.floor + 1;
             free_map(&level_map);
@@ -86,7 +87,7 @@ int run_game(int size, int start_floor) {
         }
 
         show_map(&level_map);
-        user_ch = get_one_user_char(">d ");
+        user_ch = get_one_user_char("> ");
     }
 
     free_map(&level_map);

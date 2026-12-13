@@ -6,7 +6,11 @@
 
 
 void clear_output(void) {
-    printf("%s", CLEAR_OUTPUT);
+    printf("%s", CURSOR_TO_HOME CLEAR_OUTPUT);
+}
+
+void set_cursor_home(void) {
+    printf("%s", CURSOR_TO_HOME);
 }
 
 void print_game_message(LevelMapMessage *message) {
@@ -58,8 +62,8 @@ void show_map(LevelMap *map) {
 
     matrix_to_show[map->player.position.y][map->player.position.x] = PLAYER_CHAR;
 
-
-    clear_output();
+    printf("\033[?2026h"); // Замораживаем экран!
+    set_cursor_home();
 
     printf("Этаж: %-3d | HP: %3d/%-3d | Монеты: %-4d | Осталось победить врагов: %d\n",
        map->floor,
@@ -80,5 +84,6 @@ void show_map(LevelMap *map) {
 
     print_game_message(&map->message);
 
+    printf("\033[?2026l"); // Размораживаем экран!
     fflush(stdout); // Мгновенно выводим весь готовый кадр одним куском!
 }

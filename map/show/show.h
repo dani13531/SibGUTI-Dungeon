@@ -17,6 +17,8 @@ typedef struct MapChar {
 
 void clear_output(void);
 
+void set_cursor_home(void);
+
 void print_game_message(LevelMapMessage *message);
 
 void show_map(LevelMap *map);
