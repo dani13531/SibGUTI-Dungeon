@@ -226,3 +226,12 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     return 0;
 }
+
+void free_map(LevelMap *map) {
+    free_matrix(map->height, map->map);
+    map->map = NULL;
+    free(map->enemies);
+    map->enemies = NULL;
+    free(map->chests);
+    map->chests = NULL;
+}
