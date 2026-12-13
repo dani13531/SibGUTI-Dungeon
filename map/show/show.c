@@ -4,23 +4,10 @@
 #include "map/map.h"
 #include "common.h"
 
-static char *get_char_color(MapChar ch) {
-    switch (ch) {
-        case PLAYER:
-            return COLOR_BLUE;
-        case ENEMY:
-            return COLOR_RED;
-        case CHEST:
-            return COLOR_YELLOW;
-        case EXIT:
-            return COLOR_MAGENTA;
-        case WALL:
-            return COLOR_WHITE;  
-        case SPACE:
-            return COLOR_WHITE;
-        default:
-            return COLOR_WHITE;
-    }
+
+
+void clear_output(void) {
+    printf("%s", CLEAR_OUTPUT);
 }
 
 void show_map(LevelMap *map) {
@@ -29,35 +16,35 @@ void show_map(LevelMap *map) {
     for (int i = 0; i < map->height; i++) {
         for (int j = 0; j < map->width; j++) {
             if (map->map[i][j] == WALL_FLAG) {
-                matrix_to_show[i][j] = WALL;
+                matrix_to_show[i][j] = WALL_CHAR;
             } else {
-                matrix_to_show[i][j] = SPACE;
+                matrix_to_show[i][j] = SPACE_CHAR;
             }
         }
     }
     
-    matrix_to_show[map->exit.y][map->exit.x] = EXIT;
+    matrix_to_show[map->exit.y][map->exit.x] = EXIT_CHAR;
     
     if (map->chests != NULL) {
         for (int i = 0; i < map->chests_count; i++) {
             Point p = map->chests[i].position;
-            matrix_to_show[p.y][p.x] = CHEST;
+            matrix_to_show[p.y][p.x] = CHEST_CHAR;
         }
     }
     
     if (map->enemies != NULL) {
         for (int i = 0; i < map->enemies_count; i++) {
             Point p = map->enemies[i].position;
-            matrix_to_show[p.y][p.x] = ENEMY;
+            matrix_to_show[p.y][p.x] = ENEMY_CHAR;
         }
     }
 
-    matrix_to_show[map->player.position.y][map->player.position.x] = PLAYER;
+    matrix_to_show[map->player.position.y][map->player.position.x] = PLAYER_CHAR;
 
 
-    printf("%s", CLEAR_OUTPUT);
+    clear_output();
 
-    printf("Этаж: %-3d | HP: %3d/%-3d | Монеты: %-4d | Осталось убить: %d\n",
+    printf("Этаж: %-3d | HP: %3d/%-3d | Монеты: %-4d | Осталось победить врагов: %d\n",
        map->floor,
        map->player.hp,
        map->player.max_hp,
@@ -68,10 +55,11 @@ void show_map(LevelMap *map) {
     for (int i = 0; i < map->height; i++) {
         for (int j = 0; j < map->width; j++) {
             MapChar ch = matrix_to_show[i][j];
-            printf("%s%c%s", get_char_color(ch), ch, COLOR_RESET);
+            printf("%s%c%s", ch.color, ch.symbol, COLOR_RESET);
         }
 
         printf("\n");
     }
 
+    fflush(stdout); // Мгновенно выводим весь готовый кадр одним куском!
 }

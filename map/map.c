@@ -169,8 +169,8 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     map->map = generate_matrix((unsigned int) map->height, (unsigned int) map->width);
     if (map->map == NULL) return 1;
 
-    int v_walls_count = map->width / 5 - 1;
-    int h_walls_count = map->height / 5 - 1;
+    int v_walls_count = map->width / 16 - 1;
+    int h_walls_count = map->height / 8 - 1;
 
     generate_walls(map->width, map->height, map->map, v_walls_count, h_walls_count);
 

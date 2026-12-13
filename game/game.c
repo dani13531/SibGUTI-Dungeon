@@ -34,9 +34,8 @@ void game_handle_input(LevelMap *map, char input_char) {
     }
 }
 
-int run_game() {
+int run_game(int size) {
     unsigned int hp = 5;
-    int size = 20;
 
     Player player = {
         .max_hp = hp,
@@ -53,6 +52,7 @@ int run_game() {
     int is_running = 1;
     char user_ch;
 
+    clear_output();
     show_map(&level_map);
     user_ch = get_one_user_char("> ");
 
@@ -60,7 +60,7 @@ int run_game() {
         game_handle_input(&level_map, user_ch);
 
         show_map(&level_map);
-        user_ch = get_one_user_char("> ");
+        user_ch = get_one_user_char(">d ");
     }
 
     return 0;
