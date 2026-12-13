@@ -11,6 +11,7 @@ typedef struct Player {
     Weapon current_weapon;
     Armor current_armor;
     unsigned int coins;
+    int kills_count;
 } Player;
 
 // Возвращает реальное текущее хп игрока (с учётом брони)

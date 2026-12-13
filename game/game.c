@@ -4,6 +4,8 @@
 #include "player/player.h"
 #include "map/show/show.h"
 #include "common.h"
+#include <string.h>
+#include <stdio.h>
 
 
 ActionResult game_handle_input(LevelMap *map, char input_char) {
@@ -52,7 +54,8 @@ int run_game(int size, int start_floor) {
         // .inventory = ... !!!
         // .current_weapon = ... !!!
         // .current_armor = ... !!!
-        .coins = 0
+        .coins = 0,
+        .kills_count = 0
     };
 
     LevelMap level_map;

@@ -4,11 +4,21 @@
 #include "player/player.h"
 #include "common.h"
 
+typedef enum MessageFlag {
+    MSG_COMMON = 0,
+    MSG_UNCOMMON,
+    MSG_WARNING
+} MessageFlag;
 
 enum map_flags {
     SPACE_FLAG,
     WALL_FLAG
 };
+
+typedef struct LevelMapMessage {
+    char text[128];
+    MessageFlag flag;
+} LevelMapMessage;
 
 typedef struct Chest {
     Point position;
@@ -27,6 +37,7 @@ typedef struct LevelMap {
     Chest *chests; // динамич. массив сундуков
     int chests_count;
     int kills_to_go_count;
+    LevelMapMessage message;
 } LevelMap;
 
 Point generate_random_point(int width, int height);

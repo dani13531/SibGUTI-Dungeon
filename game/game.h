@@ -2,6 +2,7 @@
 
 #include "map/map.h"
 
+
 enum input_chars {
     UP = 'w',
     LEFT = 'a',

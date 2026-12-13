@@ -9,6 +9,24 @@ void clear_output(void) {
     printf("%s", CLEAR_OUTPUT);
 }
 
+void print_game_message(LevelMapMessage *message) {
+    const char *color;
+    switch (message->flag) {
+        case MSG_COMMON:
+            color = COLOR_WHITE;
+            break;
+        case MSG_UNCOMMON:
+            color = COLOR_YELLOW;
+            break;
+        case MSG_WARNING:
+            color = COLOR_RED;
+            break;
+    }
+
+    printf("\n%s%s%s\n", color, message->text, COLOR_RESET);
+}
+
+
 void show_map(LevelMap *map) {
     MapChar matrix_to_show[map->height][map->width];
 
@@ -59,6 +77,8 @@ void show_map(LevelMap *map) {
 
         printf("\n");
     }
+
+    print_game_message(&map->message);
 
     fflush(stdout); // Мгновенно выводим весь готовый кадр одним куском!
 }
