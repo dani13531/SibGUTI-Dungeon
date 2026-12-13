@@ -34,7 +34,7 @@ void game_handle_input(LevelMap *map, char input_char) {
     }
 }
 
-int run_game(int size) {
+int run_game(int size, int start_floor) {
     unsigned int hp = 5;
 
     Player player = {
@@ -47,7 +47,7 @@ int run_game(int size) {
     };
 
     LevelMap level_map;
-    if (generate_map(&level_map, size, 1, &player) != 0) return 1;
+    if (generate_map(&level_map, size, start_floor, &player) != 0) return 1;
 
     int is_running = 1;
     char user_ch;

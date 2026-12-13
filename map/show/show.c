@@ -5,7 +5,6 @@
 #include "common.h"
 
 
-
 void clear_output(void) {
     printf("%s", CLEAR_OUTPUT);
 }
