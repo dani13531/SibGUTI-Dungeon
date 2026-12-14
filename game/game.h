@@ -23,4 +23,4 @@ typedef enum ActionResult {
 
 ActionResult game_handle_input(LevelMap *map, char input_char);
 
-int run_game();
+int run_game(int size, int start_floor);
