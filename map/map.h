@@ -66,6 +66,8 @@ int generate_enemies_arr(LevelMap *map);
 // (x и y заранее проверять не нужно, если они за границами карты, функция не сломается)
 void clear_from_fog(int x, int y, LevelMap *map);
 
+void clear_from_fog_around(int x, int y, LevelMap *map);
+
 // Использовать так: if (generate_map(...) != 0) return 1; (ошибка выделения памяти)
 int generate_map(LevelMap *map, int min_size, int floor, Player *player);
 

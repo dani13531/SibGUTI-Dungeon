@@ -36,8 +36,12 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             return ACTION_NEXT_FLOOR;
         }
+
         map->player.position.x = new_player_x;
         map->player.position.y = new_player_y;
+
+        // Рассеиваем туман перед персонажем!
+        clear_from_fog_around(map->player.position.x, map->player.position.y, map);
 
         return ACTION_MOVED;
     }

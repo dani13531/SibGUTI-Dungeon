@@ -28,7 +28,7 @@ int is_empty_point(LevelMap *map, Point *point) {
     ) return 0;
 
     if (
-        map->map[point->y][point->x] == WALL_FLAG ||
+        is_wall(point->x, point->y, map) ||
         is_points_equal(&map->player.position, point) ||
         is_points_equal(&map->exit, point) ||
         is_points_equal(&map->spawn, point)
@@ -210,6 +210,18 @@ void clear_from_fog(int x, int y, LevelMap *map) {
     }
 }
 
+void clear_from_fog_around(int x, int y, LevelMap *map) {
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            clear_from_fog(
+                x + dx,
+                y + dy,
+                map
+            );
+        }
+    }
+}
+
 int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (min_size < 5) min_size = 5;
     if (floor < 1) floor = 1;
@@ -247,12 +259,12 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     map->chests_count = floor + 2;
 
     map->spawn = generate_random_point(width, height);
-    while (map->map[map->spawn.y][map->spawn.x] == WALL_FLAG) {
+    while (is_wall(map->spawn.x, map->spawn.y, map)) {
         map->spawn = generate_random_point(width, height);
     }
 
     map->exit = generate_random_point(width, height);
-    while (map->map[map->exit.y][map->exit.x] == WALL_FLAG || (map->exit.x == map->spawn.x && map->exit.y == map->spawn.y)) {
+    while (is_wall(map->exit.x, map->exit.y, map) || (map->exit.x == map->spawn.x && map->exit.y == map->spawn.y)) {
         map->exit = generate_random_point(width, height);
     }
 
@@ -260,15 +272,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     map->player.position = map->spawn;
 
     // Клетки вокруг персонажа очищаем от тумана:
-    for (int dy = -1; dy <= 1; dy++) {
-        for (int dx = -1; dx <= 1; dx++) {
-            clear_from_fog(
-                map->player.position.x + dx,
-                map->player.position.y + dy,
-                map
-            );
-        }
-    }
+    clear_from_fog_around(map->player.position.x, map->player.position.y, map);
 
     if (generate_chests_arr(map) != 0) return 1;
 
