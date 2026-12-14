@@ -183,6 +183,10 @@ int generate_enemies_arr(LevelMap *map) {
     return 0;
 }
 
+clear_from_fog(int x, int y, LevelMap *map) {
+    map->map[y][x] &= 1; // 0b01 - то есть оставляем лишь правый битик с типом клетки (стена/пусто) 
+}
+
 int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (min_size < 5) min_size = 5;
     if (floor < 1) floor = 1;
@@ -231,6 +235,16 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     map->player = *player;
     map->player.position = map->spawn;
+
+    // Клетки вокруг персонажа очищаем от тумана:
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            clear_from_fog(
+                map->player.position.x + dx,
+                map->player.position.y + dy
+            );
+        }
+    }
 
     if (generate_chests_arr(map) != 0) return 1;
 

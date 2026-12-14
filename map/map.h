@@ -53,7 +53,10 @@ int generate_chests_arr(LevelMap *map);
 
 int generate_enemies_arr(LevelMap *map);
 
-// Использовать можно так: if (generate_map(...) != 0) return 1; (ошибка выделения памяти)
+// Очищает клетку карты с координатами [y][x] от тумана
+clear_from_fog(int x, int y, LevelMap *map);
+
+// Использовать так: if (generate_map(...) != 0) return 1; (ошибка выделения памяти)
 int generate_map(LevelMap *map, int min_size, int floor, Player *player);
 
 void free_map(LevelMap *map);
