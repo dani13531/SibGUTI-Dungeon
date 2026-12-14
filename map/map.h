@@ -11,8 +11,9 @@ typedef enum MessageFlag {
 } MessageFlag;
 
 enum map_flags {
-    SPACE_FLAG,
-    WALL_FLAG
+    SPACE_FLAG, //  0
+    WALL_FLAG,  //  1
+    FOG_FLAG    // 10
 };
 
 typedef struct LevelMapMessage {

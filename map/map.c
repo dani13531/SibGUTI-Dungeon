@@ -187,19 +187,31 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (min_size < 5) min_size = 5;
     if (floor < 1) floor = 1;
 
-    map->width = min_size * 2 + (rand() % (min_size / 5 * floor + 1));
-    map->height = min_size + (rand() % (min_size / 10 * floor + 1));
+    int width = min_size * 2 + (rand() % (min_size / 5 * floor + 1));
+    int height = min_size + (rand() % (min_size / 10 * floor + 1));
 
-    // map->width = min_size * 2;
-    // map->height = min_size;
+    // int width = min_size * 2;
+    // int height = min_size;
 
-    map->map = generate_matrix((unsigned int) map->height, (unsigned int) map->width);
+    map->width = width;
+    map->height = height;
+
+    // generate_matrix(): внутри - calloc(), то есть изначально все клетки карты = 0 = SPACE_FLAG
+    map->map = generate_matrix((unsigned int) height, (unsigned int) width);
     if (map->map == NULL) return 1;
 
-    int v_walls_count = map->width / 16 - 1;
-    int h_walls_count = map->height / 8 - 1;
+    int v_walls_count = width / 16 - 1;
+    int h_walls_count = height / 8 - 1;
 
-    generate_walls(map->width, map->height, map->map, v_walls_count, h_walls_count);
+    generate_walls(width, height, map->map, v_walls_count, h_walls_count);
+
+    // Покрываем все клетки карты туманом!
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            // Левый из двух битиков становится 1 - значит клетка закрыта туманом (правый битик - тип клетки (стена/пусто))
+            map->map[y][x] |= (1 << 1); // (1 << 1) = 0b10
+        }
+    }
 
     map->floor = floor;
     map->kills_to_go_count = 2 + floor;
@@ -207,14 +219,14 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     map->enemies_count = map->kills_to_go_count + min_size / 3 + floor;
     map->chests_count = floor + 2;
 
-    map->spawn = generate_random_point(map->width, map->height);
+    map->spawn = generate_random_point(width, height);
     while (map->map[map->spawn.y][map->spawn.x] == WALL_FLAG) {
-        map->spawn = generate_random_point(map->width, map->height);
+        map->spawn = generate_random_point(width, height);
     }
 
-    map->exit = generate_random_point(map->width, map->height);
+    map->exit = generate_random_point(width, height);
     while (map->map[map->exit.y][map->exit.x] == WALL_FLAG || (map->exit.x == map->spawn.x && map->exit.y == map->spawn.y)) {
-        map->exit = generate_random_point(map->width, map->height);
+        map->exit = generate_random_point(width, height);
     }
 
     map->player = *player;
