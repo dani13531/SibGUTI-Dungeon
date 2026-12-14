@@ -5,6 +5,7 @@
 #include <string.h>
 #include "map/matrix/matrix.h"
 #include "enemies/enemies.h"
+#include "messages/messages.h"
 #include "player/player.h"
 #include "common.h"
 
@@ -225,6 +226,12 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (generate_enemies_arr(map) != 0) return 1;
 
     snprintf(map->message.text, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
+
+    char message[sizeof(map->message.text)];
+    snprintf(message, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
+
+    log_message(message);
+
     map->message.flag = MSG_COMMON;
 
     return 0;

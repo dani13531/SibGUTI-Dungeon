@@ -3,6 +3,7 @@
 #include "map/map.h"
 #include "player/player.h"
 #include "map/show/show.h"
+#include "messages/messages.h"
 #include "common.h"
 #include <string.h>
 #include <stdio.h>
