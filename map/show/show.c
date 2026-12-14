@@ -34,29 +34,37 @@ void print_game_message(LevelMapMessage *message) {
 void show_map(LevelMap *map) {
     MapChar matrix_to_show[map->height][map->width];
 
-    for (int i = 0; i < map->height; i++) {
-        for (int j = 0; j < map->width; j++) {
-            if (map->map[i][j] == WALL_FLAG) {
-                matrix_to_show[i][j] = WALL_CHAR;
+    for (int y = 0; y < map->height; y++) {
+        for (int x = 0; x < map->width; x++) {
+            if (is_fog(x, y, map)) {
+                matrix_to_show[y][x] = FOG_CHAR;
+            } else if (is_wall(x, y, map)) {
+                matrix_to_show[y][x] = WALL_CHAR;
             } else {
-                matrix_to_show[i][j] = SPACE_CHAR;
+                matrix_to_show[y][x] = SPACE_CHAR;
             }
         }
     }
     
-    matrix_to_show[map->exit.y][map->exit.x] = EXIT_CHAR;
+    if (!is_fog(map->exit.x, map->exit.y, map)) {
+        matrix_to_show[map->exit.y][map->exit.x] = EXIT_CHAR;
+    }
     
     if (map->chests != NULL) {
         for (int i = 0; i < map->chests_count; i++) {
             Point p = map->chests[i].position;
-            matrix_to_show[p.y][p.x] = CHEST_CHAR;
+            if (!is_fog(p.x, p.y, map)) {
+                matrix_to_show[p.y][p.x] = CHEST_CHAR;
+            }
         }
     }
     
     if (map->enemies != NULL) {
         for (int i = 0; i < map->enemies_count; i++) {
             Point p = map->enemies[i].position;
-            matrix_to_show[p.y][p.x] = ENEMY_CHAR;
+            if (!is_fog(p.x, p.y, map)) {
+                matrix_to_show[p.y][p.x] = ENEMY_CHAR;
+            }
         }
     }
 
