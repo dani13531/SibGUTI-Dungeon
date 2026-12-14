@@ -32,7 +32,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     int new_player_x = map->player.position.x + player_x_change;
     int new_player_y = map->player.position.y + player_y_change;
 
-    if (map->map[new_player_y][new_player_x] != WALL_FLAG) {
+    if (!is_wall(new_player_x, new_player_y, map)) {
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             return ACTION_NEXT_FLOOR;
         }

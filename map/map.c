@@ -49,6 +49,27 @@ int is_empty_point(LevelMap *map, Point *point) {
     return 1;
 }
 
+int is_wall(int x, int y, LevelMap *map) {
+    if ((map->map[y][x] & 1) == WALL_FLAG) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_space(int x, int y, LevelMap *map) {
+    if ((map->map[y][x] & 1) == SPACE_FLAG) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_fog(int x, int y, LevelMap *map) {
+    if ((map->map[y][x] & FOG_FLAG) == FOG_FLAG) {
+        return 1;
+    }
+    return 0;
+}
+
 void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count) {
     
     // Внешние стены - на границах карты
@@ -183,8 +204,10 @@ int generate_enemies_arr(LevelMap *map) {
     return 0;
 }
 
-clear_from_fog(int x, int y, LevelMap *map) {
-    map->map[y][x] &= 1; // 0b01 - то есть оставляем лишь правый битик с типом клетки (стена/пусто) 
+void clear_from_fog(int x, int y, LevelMap *map) {
+    if (x >= 0 && x < map->width && y >= 0 && y < map->height) {
+        map->map[y][x] &= 1; // 0b01 - то есть оставляем лишь правый битик с типом клетки (стена/пусто) 
+    }
 }
 
 int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
@@ -213,7 +236,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             // Левый из двух битиков становится 1 - значит клетка закрыта туманом (правый битик - тип клетки (стена/пусто))
-            map->map[y][x] |= (1 << 1); // (1 << 1) = 0b10
+            map->map[y][x] |= FOG_FLAG; // FOG_FLAG = (1 << 1) = 0b10
         }
     }
 
@@ -241,7 +264,8 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
         for (int dx = -1; dx <= 1; dx++) {
             clear_from_fog(
                 map->player.position.x + dx,
-                map->player.position.y + dy
+                map->player.position.y + dy,
+                map
             );
         }
     }
