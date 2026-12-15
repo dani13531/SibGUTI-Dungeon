@@ -1,0 +1,100 @@
+#include "game/game.h"
+
+#include "map/map.h"
+#include "player/player.h"
+#include "map/show/show.h"
+#include "messages/messages.h"
+#include "common/common.h"
+#include <string.h>
+#include <stdio.h>
+
+
+ActionResult game_handle_input(LevelMap *map, char input_char) {
+    int player_x_change = 0;
+    int player_y_change = 0;
+
+    switch (input_char) {
+        case UP:
+            if (map->player.position.y > 0) player_y_change = -1;
+            break;
+        case LEFT:
+            if (map->player.position.x > 0) player_x_change = -1;
+            break;
+        case RIGHT:
+            if (map->player.position.x < map->width - 1) player_x_change = 1;
+            break;
+        case DOWN:
+            if (map->player.position.y < map->height - 1) player_y_change = 1;
+            break;
+        case EXIT_GAME:
+            return ACTION_EXIT_GAME;
+    }
+
+    int new_player_x = map->player.position.x + player_x_change;
+    int new_player_y = map->player.position.y + player_y_change;
+
+    if (!is_wall(new_player_x, new_player_y, map)) {
+        if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
+            return ACTION_NEXT_FLOOR;
+        }
+
+        map->player.position.x = new_player_x;
+        map->player.position.y = new_player_y;
+
+        // Рассеиваем туман перед персонажем!
+        clear_from_fog_around(map->player.position.x, map->player.position.y, map);
+
+        return ACTION_MOVED;
+    }
+
+    return ACTION_NONE;
+}
+
+int run_game(int size, int start_floor) {
+    unsigned int hp = 5;
+
+    Player player = {
+        .max_hp = hp,
+        .hp = hp,
+        // .inventory = ... !!!
+        // .current_weapon = ... !!!
+        // .current_armor = ... !!!
+        .coins = 0,
+        .kills_count = 0
+    };
+
+    LevelMap level_map;
+    if (generate_map(&level_map, size, start_floor, &player) != 0) return 1;
+
+    int is_running = 1;
+    char user_ch;
+
+    clear_output();
+    show_map(&level_map);
+    user_ch = get_one_user_char("> ");
+
+    while (is_running) {
+        ActionResult res = game_handle_input(&level_map, user_ch);
+
+        if (res == ACTION_NEXT_FLOOR) {
+            clear_output();
+            player = level_map.player;
+            int next_floor = level_map.floor + 1;
+            free_map(&level_map);
+
+            if (generate_map(&level_map, size, next_floor, &player) != 0) return 1;
+
+        } else if (res == ACTION_MOVED) {
+            // двигаем врагов!
+        } else if (res == ACTION_EXIT_GAME) {
+            is_running = 0;
+            break;
+        }
+
+        show_map(&level_map);
+        user_ch = get_one_user_char("> ");
+    }
+
+    free_map(&level_map);
+    return 0;
+}

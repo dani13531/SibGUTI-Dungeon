@@ -1,14 +1,20 @@
-#include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
-#include "map/map.h"
-#include "player/player.h"
+// #include "map/map.h"
+#include "messages/messages.h"
+// #include "player/player.h"
 
+int main(void) {
+  srand(time(NULL));
 
-int main() {
-    srand(time(NULL));
+  log_init();
+  atexit(log_close);
 
-    print_hello();
+  log_message("Игра запущена");
 
-    return 0;
+  // ... игровой цикл ...
+
+  log_message("Игра завершена");
+  return 0;
 }
