@@ -19,10 +19,10 @@ void use_item(InventoryItem *item, Player *player) {
             player->current_armor = *item;
             break;
         case ITEM_HEAL_POTION:
-            player->hp = (player->hp + item->hp_heal);
+            player->stats.hp = (player->stats.hp + item->hp_heal);
 
-            if (player->hp > player->max_hp) {
-                player->hp = player->max_hp;
+            if (player->stats.hp > player->stats.max_hp) {
+                player->stats.hp = player->stats.max_hp;
             }
             break;
 
@@ -74,11 +74,16 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
 }
 
 int run_game(int size, int start_floor) {
-    unsigned int hp = 5;
+    PlayerStats start_player_stats = {
+        .damage = 0,
+        .hp = 5,
+        .max_hp = 5,
+        .defence = 0,
+        .crit_chance = 0
+    };
 
     Player player = {
-        .max_hp = hp,
-        .hp = hp,
+        .stats = start_player_stats,
         .inventory = get_empty_inventory(),
         .current_weapon = START_WEAPON,
         .current_armor = START_ARMOR,
