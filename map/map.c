@@ -214,9 +214,17 @@ int generate_enemies_arr(LevelMap *map) {
             position = generate_random_point(map->width, map->height);
         }
 
+        Enemy enemy = generate_random_enemy(map->floor);
+        enemy.position = position;
+        enemy.is_alive = 1;
+
+        map->enemies[i] = enemy;
+
+        /*
         // Компилятор уже знает, что map->enemies - это указатель на Enemy
         map->enemies[i].position = position; 
         map->enemies[i].is_alive = 1;
+        */
     }
 
     return 0;

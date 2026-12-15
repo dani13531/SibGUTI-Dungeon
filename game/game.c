@@ -51,11 +51,16 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
 }
 
 int run_game(int size, int start_floor) {
-    unsigned int hp = 5;
+    PlayerStats start_player_stats = {
+        .damage = 0,
+        .hp = 5,
+        .max_hp = 5,
+        .defence = 0,
+        .crit_chance = 0
+    };
 
     Player player = {
-        .max_hp = hp,
-        .hp = hp,
+        .stats = start_player_stats,
         // .inventory = ... !!!
         // .current_weapon = ... !!!
         // .current_armor = ... !!!
