@@ -13,7 +13,7 @@
 CC = gcc
 # -fsanitize=address может немного замедлять программу -> убрать его в конце
 CFLAGS = -Wall -Wextra -g -fsanitize=address -I.
-SRC = test/test_run_game.c game/game.c enemies/enemies.c items/items.c map/matrix/matrix.c map/show/show.c map/map.c player/player.c common.c
+SRC = test/test_run_game.c game/game.c enemies/enemies.c items/items.c map/matrix/matrix.c map/show/show.c map/map.c player/player.c messages/messages.c common.c
 OUT = test/test_run_game
 
 build:

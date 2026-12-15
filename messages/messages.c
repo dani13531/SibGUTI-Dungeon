@@ -28,7 +28,7 @@ void log_init(void) {
     log_close();
 
     // "w" — новый журнал на каждый запуск. Если нужна история между запусками, заменить на "a".
-    log_file = fopen(LOG_FILE, "w");
+    log_file = fopen(LOG_FILE, "a");
     if (log_file == NULL) {
         if (!log_error_reported) {
             perror(LOG_FILE);

@@ -17,7 +17,8 @@
 #define COLOR_BLACK_BG "\x1b[40m"
 
 #define COLOR_RESET "\x1b[0m"
-#define CLEAR_OUTPUT "\033[H\033[J"
+#define CURSOR_TO_HOME "\033[H"
+#define CLEAR_OUTPUT "\033[J"
 
 typedef struct Point {
     int x;
@@ -26,4 +27,4 @@ typedef struct Point {
 
 void clear_stdin_buf(void);
 
-char get_one_user_char(char *text);
+char get_one_user_char(const char *text);

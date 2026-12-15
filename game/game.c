@@ -3,6 +3,7 @@
 #include "map/map.h"
 #include "player/player.h"
 #include "map/show/show.h"
+#include "messages/messages.h"
 #include "common.h"
 #include <string.h>
 #include <stdio.h>
@@ -32,12 +33,16 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     int new_player_x = map->player.position.x + player_x_change;
     int new_player_y = map->player.position.y + player_y_change;
 
-    if (map->map[new_player_y][new_player_x] != WALL_FLAG) {
+    if (!is_wall(new_player_x, new_player_y, map)) {
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             return ACTION_NEXT_FLOOR;
         }
+
         map->player.position.x = new_player_x;
         map->player.position.y = new_player_y;
+
+        // Рассеиваем туман перед персонажем!
+        clear_from_fog_around(map->player.position.x, map->player.position.y, map);
 
         return ACTION_MOVED;
     }
@@ -72,6 +77,7 @@ int run_game(int size, int start_floor) {
         ActionResult res = game_handle_input(&level_map, user_ch);
 
         if (res == ACTION_NEXT_FLOOR) {
+            clear_output();
             player = level_map.player;
             int next_floor = level_map.floor + 1;
             free_map(&level_map);
@@ -86,7 +92,7 @@ int run_game(int size, int start_floor) {
         }
 
         show_map(&level_map);
-        user_ch = get_one_user_char(">d ");
+        user_ch = get_one_user_char("> ");
     }
 
     free_map(&level_map);
