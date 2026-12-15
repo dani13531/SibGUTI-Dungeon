@@ -149,6 +149,7 @@ int generate_chests_arr(LevelMap *map) {
 
         // Компилятор уже знает, что map->chests - это указатель на Chest
         map->chests[i].position = position; 
+        map->chests[i].is_opened = 0;
     }
 
     return 0;

@@ -22,6 +22,7 @@ typedef struct LevelMapMessage {
 
 typedef struct Chest {
     Point position;
+    int is_opened;
 } Chest;
 
 typedef struct LevelMap {
