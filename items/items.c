@@ -1,54 +1,30 @@
-#include <stdio.h>
-#include <string.h>
 #include "items/items.h"
+#include <string.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <stdio.h>
 
-// Инициализация инвентаря: счётчик предметов = 0
-void inventory_init(Inventory *inv) {
-    inv->count = 0;
+
+InventoryItem get_random_item(void) {
+    int i = rand() % DEFINED_ITEMS_COUNT;
+    return DEFINED_ITEMS[i];
 }
 
-// Добавление предмета в инвентарь.
-// Проверяет, не переполнен ли инвентарь.
-// Возвращает 1 при успехе, 0 если места нет.
-int inventory_add(Inventory *inv, Item item) {
-    if (inv->count >= MAX_INVENTORY_SIZE) {
-        printf("Инвентарь полон!\n");
-        return 0;
-    }
-    inv->items[inv->count] = item;  // копируем структуру в массив
-    inv->count++;
-    return 1;
-}
 
-// Печать информации об одном предмете.
-// В зависимости от поля type выводит соответствующие данные из union.
-void item_print(const Item *item) {
-    printf("%s", item->name);
+void get_item_info(const InventoryItem *item, char *text_buff, size_t buff_size) {
     switch (item->type) {
         case ITEM_WEAPON:
-            printf(" (Оружие, урон: %d)", item->data.weapon.damage);
+            snprintf(text_buff, buff_size, "%s (оружие)\n - 🗡️ (урон) - %d\n - ✨ (крит. шанс) - %d%%", item->name, item->damage, (int)(item->crit_chance * 100));
             break;
         case ITEM_ARMOR:
-            printf(" (Броня, защита: %d)", item->data.armor.defense);
+            snprintf(text_buff, buff_size, "%s (броня)\n - 🛡️ (защита) - %d\n - ❤️ (бонус к хп) - %d", item->name, item->defence, item->hp_bonus);
             break;
-        case ITEM_GOLD:
-            printf(" (Золото: %d монет)", item->data.gold_amount);
+        case ITEM_HEAL_POTION:
+            snprintf(text_buff, buff_size, "%s (восстанавливает %d ❤️)", item->name, item->hp_heal);
             break;
-        case ITEM_POTION:
-            printf(" (Зелье, лечит на: %d)", item->data.potion_heal);
-            break;
+        case ITEM_NONETYPE:
         default:
-            printf(" (Неизвестный предмет)");
-            break;
+            snprintf(text_buff, buff_size, "%s", item->name);
     }
-    printf("\n");
-}
-
-// Печать всего инвентаря: перебирает все добавленные предметы
-void inventory_print(const Inventory *inv) {
-    printf("--- ИНВЕНТАРЬ (%d/%d) ---\n", inv->count, MAX_INVENTORY_SIZE);
-    for (int i = 0; i < inv->count; i++) {
-        printf("%d. ", i + 1);
-        item_print(&inv->items[i]);  // передаём адрес предмета
-    }
+    
 }

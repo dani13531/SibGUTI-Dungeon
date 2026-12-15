@@ -2,12 +2,35 @@
 
 #include "map/map.h"
 #include "player/player.h"
+#include "items/items.h"
+#include "inventory/inventory.h"
 #include "map/show/show.h"
 #include "messages/messages.h"
 #include "common/common.h"
 #include <string.h>
 #include <stdio.h>
 
+void use_item(InventoryItem *item, Player *player) {
+    switch (item->type) {
+        case ITEM_WEAPON:
+            player->current_weapon = *item;
+            break;
+        case ITEM_ARMOR:
+            player->current_armor = *item;
+            break;
+        case ITEM_HEAL_POTION:
+            player->hp = (player->hp + item->hp_heal);
+
+            if (player->hp > player->max_hp) {
+                player->hp = player->max_hp;
+            }
+            break;
+
+        case ITEM_NONETYPE:
+        default:
+            break;
+    }
+}
 
 ActionResult game_handle_input(LevelMap *map, char input_char) {
     int player_x_change = 0;
@@ -56,9 +79,9 @@ int run_game(int size, int start_floor) {
     Player player = {
         .max_hp = hp,
         .hp = hp,
-        // .inventory = ... !!!
-        // .current_weapon = ... !!!
-        // .current_armor = ... !!!
+        .inventory = get_empty_inventory(),
+        .current_weapon = START_WEAPON,
+        .current_armor = START_ARMOR,
         .coins = 0,
         .kills_count = 0
     };

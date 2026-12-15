@@ -1,70 +1,57 @@
-#pragma once  // Защита от повторного включения заголовка
+#pragma once
 
-// Перечисление типов оружия (меч, лук, посох)
-typedef enum {
-    WEAPON_SWORD,
-    WEAPON_BOW,
-    WEAPON_WAND
-} WeaponType;
+#include <stddef.h>
 
-// Перечисление всех возможных категорий предметов
-typedef enum {
-    ITEM_WEAPON,   // оружие
-    ITEM_ARMOR,    // броня
-    ITEM_POTION,   // зелье
-    ITEM_GOLD      // золото
+#define MAX_SIZEOF_NAME 64
+
+typedef enum ItemType {
+    ITEM_WEAPON,
+    ITEM_ARMOR,
+    ITEM_HEAL_POTION,
+    ITEM_NONETYPE
 } ItemType;
 
-// Структура оружия: хранит тип и характеристики
-typedef struct Weapon {
-    WeaponType type;   // тип оружия (меч, лук, посох)
-    int damage;        // урон
-    int range;         // дальность (для лука)
-    int mana_bonus;    // бонус к мане (для посоха)
-} Weapon;
+typedef struct InventoryItem {
+    char name[MAX_SIZEOF_NAME];
+    ItemType type;
+    int damage;
+    float crit_chance;
+    int hp_bonus;
+    int defence;
+    int hp_heal;
 
-// Структура брони
-typedef struct Armor {
-    int defense;       // показатель защиты
-    int durability;    // прочность
-} Armor;
+} InventoryItem;
 
-// Главная структура предмета.
-// Содержит общие поля (имя, тип) и union для специфичных данных.
-// Union позволяет хранить в одной области памяти только один из вариантов,
-// экономя память, так как предмет не может быть одновременно мечом и бронёй.
-typedef struct Item {
-    char name[32];     // название предмета
-    ItemType type;     // категория предмета (определяет, какое поле union активно)
+// ага.
+#define ITEM_NONE (InventoryItem) { .name = "[Пусто]", .type = ITEM_NONETYPE}
 
-    union {
-        Weapon weapon;         // если type == ITEM_WEAPON
-        Armor armor;           // если type == ITEM_ARMOR
-        int potion_heal;       // если type == ITEM_POTION (сколько восстанавливает здоровья)
-        int gold_amount;       // если type == ITEM_GOLD (количество золота)
-    } data;  // поле data хранит конкретные характеристики предмета
-} Item;
+#define ITEM_SWORD (InventoryItem) { .name = "Великий Меч", .type = ITEM_WEAPON, .damage = 3, .crit_chance = 0.2}
+#define ITEM_STICK (InventoryItem) { .name = "Мощная Палка", .type = ITEM_WEAPON, .damage = 1, .crit_chance = 0.1}
+#define ITEM_NUNCH (InventoryItem) { .name = "Нунчаки", .type = ITEM_WEAPON, .damage = 3, .crit_chance = 0.5}
+#define ITEM_SPEAR (InventoryItem) { .name = "Копиё", .type = ITEM_WEAPON, .damage = 2, .crit_chance = 0.3}
 
-// Максимальный размер инвентаря
-#define MAX_INVENTORY_SIZE 20
+#define ITEM_CLOAK (InventoryItem) { .name = "Плащ Путника", .type = ITEM_ARMOR, .hp_bonus = 3, .defence = 1}
+#define ITEM_LATY (InventoryItem) { .name = "Рыцарские Латы", .type = ITEM_ARMOR, .hp_bonus = 4, .defence = 4}
+#define ITEM_PAPER (InventoryItem) { .name = "Бумажная накидка", .type = ITEM_ARMOR, .hp_bonus = 1, .defence = 0}
+#define ITEM_SUIT (InventoryItem) { .name = "Деловой костюм", .type = ITEM_ARMOR, .hp_bonus = 3, .defence = 2}
 
-// Структура инвентаря: массив предметов и их текущее количество
-typedef struct Inventory {
-    Item items[MAX_INVENTORY_SIZE];  // массив предметов
-    int count;                       // сколько предметов сейчас в инвентаре
-} Inventory;
+#define ITEM_SMALL_HEAL_POTION (InventoryItem) { .name = "Малюсенькое зелье здоровья", .type = ITEM_HEAL_POTION, .hp_heal = 1}
 
-// ---- Прототипы функций ----
 
-// Инициализирует инвентарь (обнуляет счётчик)
-void inventory_init(Inventory *inv);
+#define DEFINED_ITEMS_COUNT 10
+#define DEFINED_ITEMS (InventoryItem[]) { \
+    ITEM_NONE, \
+    ITEM_SWORD, \
+    ITEM_STICK, \
+    ITEM_NUNCH, \
+    ITEM_SPEAR, \
+    ITEM_CLOAK, \
+    ITEM_LATY, \
+    ITEM_PAPER, \
+    ITEM_SUIT, \
+    ITEM_SMALL_HEAL_POTION \
+}
 
-// Добавляет предмет в инвентарь.
-// Возвращает 1 при успехе, 0 если инвентарь полон.
-int inventory_add(Inventory *inv, Item item);
+InventoryItem get_random_item(void);
 
-// Выводит на экран информацию об одном предмете
-void item_print(const Item *item);
-
-// Выводит на экран содержимое всего инвентаря
-void inventory_print(const Inventory *inv);
+void get_item_info(const InventoryItem *item, char *text_buff, size_t buff_size);

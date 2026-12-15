@@ -1,7 +1,10 @@
 #pragma once
 
 #include "map/map.h"
+#include "items/items.h"
 
+#define START_WEAPON (InventoryItem) { .name = "Кулак", .type = ITEM_WEAPON, .damage = 1, .crit_chance = 0.0}
+#define START_ARMOR (InventoryItem) { .name = "Лёгкое ничего", .type = ITEM_ARMOR, .hp_bonus = 0, .defence = 0}
 
 enum input_chars {
     UP = 'w',
@@ -20,6 +23,8 @@ typedef enum ActionResult {
     ACTION_NEXT_FLOOR,   // Игрок дошёл до выхода!
     ACTION_EXIT_GAME     // Игрок нажал выход ()
 } ActionResult;
+
+void use_item(InventoryItem *item, Player *player);
 
 ActionResult game_handle_input(LevelMap *map, char input_char);
 

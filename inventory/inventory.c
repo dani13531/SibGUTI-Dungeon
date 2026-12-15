@@ -1,0 +1,39 @@
+#include "inventory/inventory.h"
+
+#include <stdio.h>
+#include "common/common.h"
+
+Inventory get_empty_inventory(void) {
+    Inventory inv = { .normal_items_count = 0 };
+    for (int i = 0; i < MAX_INVENTORY_SIZE; i++) {
+        inv.items[i] = ITEM_NONE;
+    }
+
+    return inv;
+}
+
+// Добавление предмета в инвентарь.
+// Проверяет, не переполнен ли инвентарь.
+// Возвращает 0 при успехе, 1 если места нет.
+int inventory_add(Inventory *inv, InventoryItem *item) {
+    if (inv->normal_items_count >= MAX_INVENTORY_SIZE) {
+        return 1;
+    }
+    inv->items[inv->normal_items_count] = *item;
+    inv->normal_items_count++;
+
+    return 0;
+}
+
+
+// Выводит на экран содержимое всего инвентаря
+void show_inventory(const Inventory *inv) {
+    char inv_header[64];
+    snprintf(inv_header, sizeof(inv_header), "--- ИНВЕНТАРЬ (%d/%d) ---\n", inv->normal_items_count, MAX_INVENTORY_SIZE);
+    print_colored_text(inv_header, COLOR_MAGENTA);
+    for (int i = 0; i < MAX_INVENTORY_SIZE; i++) {
+        char item_info[256];
+        get_item_info(&inv->items[i], item_info, sizeof(item_info));
+        printf("%d. %s", i + 1, item_info);
+    }
+}
