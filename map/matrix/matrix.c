@@ -2,7 +2,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include "map/show/show.h"
+#include "common/common.h"
 
 static void print_calloc_error() {
     printf("%s:( Упс! Что-то пошло не так с выделением памяти... (Перезапустите игру)\n%s", COLOR_RED, COLOR_RESET);

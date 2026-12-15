@@ -2,7 +2,7 @@
 
 #include "enemies/enemies.h"
 #include "player/player.h"
-#include "common.h"
+#include "common/common.h"
 
 typedef enum MessageFlag {
     MSG_COMMON = 0,

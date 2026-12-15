@@ -1,20 +1,20 @@
-#include "common.h"
+#include "common/common.h"
 
 #include <stdio.h>
 #include <termios.h>
 #include <unistd.h>
 
 
-void clear_stdin_buf(void) {
-    // Очищаем буфер от некорректного ввода (алгоритм нашёл в интернете)
-    // По сути, читаем символы из stdin и выбрасываем их (чтобы выкинуть оттуда символ, введённый вместо числа)
-    // --> делаем это до тех пор, пока не встретим \n или EOF (end of file)
+void clear_output(void) {
+    printf("%s", CURSOR_TO_HOME CLEAR_OUTPUT);
+}
 
-    int ch = getchar(); // это как бы символ (getchar() возвращает int)
-    while (ch != '\n' && ch != EOF) {
-        ch = getchar();
-    }
-    // Вот и всё! некорректный ввод, висевший в stdin, убрали по символам в ch
+void set_cursor_home(void) {
+    printf("%s", CURSOR_TO_HOME);
+}
+
+void print_colored_text(const char *text, const char *color) {
+    printf("%s%s%s", color, text, COLOR_RESET);
 }
 
 char get_one_user_char(const char *text) {

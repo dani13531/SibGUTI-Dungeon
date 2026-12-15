@@ -7,7 +7,7 @@
 #include "enemies/enemies.h"
 #include "messages/messages.h"
 #include "player/player.h"
-#include "common.h"
+#include "common/common.h"
 
 Point generate_random_point(int width, int height) {
     Point point = {

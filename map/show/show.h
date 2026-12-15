@@ -1,7 +1,7 @@
 #pragma once
 
 #include "map/map.h"
-#include "common.h"
+#include "common/common.h"
 
 typedef struct MapChar {
     char symbol;

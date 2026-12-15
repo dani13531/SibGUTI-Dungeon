@@ -4,7 +4,7 @@
 #include "player/player.h"
 #include "map/show/show.h"
 #include "messages/messages.h"
-#include "common.h"
+#include "common/common.h"
 #include <string.h>
 #include <stdio.h>
 

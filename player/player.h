@@ -1,7 +1,7 @@
 #pragma once
 
 #include "items/items.h"
-#include "common.h"
+#include "common/common.h"
 
 typedef struct Player {
     Point position;

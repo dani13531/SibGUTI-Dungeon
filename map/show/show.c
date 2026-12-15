@@ -2,16 +2,8 @@
 
 #include <stdio.h>
 #include "map/map.h"
-#include "common.h"
+#include "common/common.h"
 
-
-void clear_output(void) {
-    printf("%s", CURSOR_TO_HOME CLEAR_OUTPUT);
-}
-
-void set_cursor_home(void) {
-    printf("%s", CURSOR_TO_HOME);
-}
 
 void print_game_message(LevelMapMessage *message) {
     const char *color;
@@ -27,7 +19,9 @@ void print_game_message(LevelMapMessage *message) {
             break;
     }
 
-    printf("\n%s%s%s\n", color, message->text, COLOR_RESET);
+    printf("\n");
+    print_colored_text(message->text, color);
+    printf("\n");
 }
 
 
