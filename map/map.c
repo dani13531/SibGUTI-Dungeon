@@ -35,17 +35,9 @@ int is_empty_point(LevelMap *map, Point *point) {
         is_points_equal(&map->spawn, point)
     ) return 0;
 
-    if (map->enemies != NULL) {
-        for (int i = 0; i < map->enemies_count; i++) {
-            if (is_points_equal(&map->enemies[i].position, point)) return 0;
-        }
-    }
+    if (is_having_alive_enemy(point->x, point->y, map)) return 0;
 
-    if (map->chests != NULL) {
-        for (int i = 0; i < map->chests_count; i++) {
-            if (is_points_equal(&map->chests[i].position, point)) return 0;
-        }
-    }
+    if (is_having_closed_chest(point->x, point->y, map)) return 0;
 
     return 1;
 }
@@ -68,6 +60,29 @@ int is_fog(int x, int y, LevelMap *map) {
     if ((map->map[y][x] & FOG_FLAG) == FOG_FLAG) {
         return 1;
     }
+    return 0;
+}
+
+int is_having_closed_chest(int x, int y, LevelMap *map) {
+    if (map->chests != NULL) {
+        for (int i = 0; i < map->chests_count; i++) {
+            Chest chest = map->chests[i];
+            if (chest.is_closed && is_points_equal(&chest.position, &(Point){ .x = x, .y = y })) return 1;
+        }
+    }
+
+    return 0;
+}
+
+
+int is_having_alive_enemy(int x, int y, LevelMap *map) {
+    if (map->enemies != NULL) {
+        for (int i = 0; i < map->enemies_count; i++) {
+            Enemy enemy = map->enemies[i];
+            if (enemy.is_alive && is_points_equal(&enemy.position, &(Point){ .x = x, .y = y })) return 1;
+        }
+    }
+
     return 0;
 }
 
@@ -171,7 +186,7 @@ int generate_chests_arr(LevelMap *map) {
 
         // Компилятор уже знает, что map->chests - это указатель на Chest
         map->chests[i].position = position; 
-        map->chests[i].is_opened = 0;
+        map->chests[i].is_closed = 1;
     }
 
     return 0;
@@ -201,6 +216,7 @@ int generate_enemies_arr(LevelMap *map) {
 
         // Компилятор уже знает, что map->enemies - это указатель на Enemy
         map->enemies[i].position = position; 
+        map->enemies[i].is_alive = 1;
     }
 
     return 0;

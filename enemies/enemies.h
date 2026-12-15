@@ -5,7 +5,7 @@
 
 typedef struct Enemy {
     Point position;
-
+    int is_alive;
     //...
 
 } Enemy;
