@@ -53,7 +53,7 @@ void show_map(LevelMap *map) {
     if (map->chests != NULL) {
         for (int i = 0; i < map->chests_count; i++) {
             Point p = map->chests[i].position;
-            if (!is_fog(p.x, p.y, map)) {
+            if (is_having_closed_chest(p.x, p.y, map) && !is_fog(p.x, p.y, map)) {
                 matrix_to_show[p.y][p.x] = CHEST_CHAR;
             }
         }
@@ -62,7 +62,7 @@ void show_map(LevelMap *map) {
     if (map->enemies != NULL) {
         for (int i = 0; i < map->enemies_count; i++) {
             Point p = map->enemies[i].position;
-            if (!is_fog(p.x, p.y, map)) {
+            if (is_having_alive_enemy(p.x, p.y, map) && !is_fog(p.x, p.y, map)) {
                 matrix_to_show[p.y][p.x] = ENEMY_CHAR;
             }
         }
