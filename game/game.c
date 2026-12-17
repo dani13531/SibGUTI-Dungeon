@@ -74,6 +74,70 @@ void do_inventory_menu(Player *player) {
     clear_output();
 }
 
+void do_stats_menu(Player *player) {
+    clear_output();
+    show_real_stats(player);
+
+    get_one_user_char("\n<q - выход> ");
+
+    fflush(stdout);
+    clear_output();
+}
+
+void do_upgrade_menu(Player *player) {
+    while (1) {
+        clear_output();
+
+        char inv_header[128];
+        snprintf(inv_header, sizeof(inv_header), "\n--- ПРОКАЧКА (Цена: %d монет | На счету: %u) ---\n\n", UPGRADE_COST, player->coins);
+        print_colored_text(inv_header, COLOR_MAGENTA);
+        printf("1. +1 Урон 🗡️\n");
+        printf("2. +1%% Крит. шанс ✨\n");
+        printf("3. +2 Макс. Хп ❤️\n");
+        printf("4. +1 Защита 🛡️\n");
+
+        char ch = get_one_user_char("\n<1-4 - улучшить; q - выход> ");
+
+        if (ch == 'q') {
+            break;
+        }
+
+        if (player->coins < UPGRADE_COST) {
+            print_colored_text("\nНедостаточно монет!\n", COLOR_RED);
+            get_one_user_char("> ");
+            continue;
+        }
+
+        switch (ch) {
+            case '1':
+                player->coins -= UPGRADE_COST;
+                player->stats.damage += 1;
+                break;
+            case '2':
+                if (player->stats.crit_chance < 1) {
+                    player->coins -= UPGRADE_COST;
+                    player->stats.crit_chance += 0.01;
+                    if (player->stats.crit_chance > 1) {
+                        player->stats.crit_chance = 1;
+                    }
+                }
+                break;
+            case '3':
+                player->coins -= UPGRADE_COST;
+                player->stats.max_hp += 2;
+                player->stats.hp += 2;
+                break;
+            case '4':
+                player->coins -= UPGRADE_COST;
+                player->stats.defence += 1;
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+
 void open_chest(Chest *chest, LevelMap *map) {
     InventoryItem item = get_random_item();
     if (add_to_inventory(&item, &map->player.inventory) == 0) {
@@ -110,7 +174,17 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
         case INVENTORY:
             do_inventory_menu(&map->player);
             return ACTION_NONE;
+
+        case STATS:
+            do_stats_menu(&map->player);
+            return ACTION_NONE;
+
+        case UPGRADE:
+            do_upgrade_menu(&map->player);
+            return ACTION_NONE;
     }
+
+    if (player_x_change == 0 && player_y_change == 0) return ACTION_NONE;
 
     int new_player_x = map->player.position.x + player_x_change;
     int new_player_y = map->player.position.y + player_y_change;
