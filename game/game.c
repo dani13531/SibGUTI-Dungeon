@@ -49,7 +49,7 @@ void do_inventory_menu(Player *player) {
     show_inventory(&player->inventory);
 
     char ch = get_one_user_char("\n<Число - выбрать предмет; q - выход> ");
-    
+
     // На самом деле, выход выход - любой символ, пхпхпх...
     if (ch == 'q') {
         return;
@@ -196,13 +196,13 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     if (!is_wall(new_player_x, new_player_y, map)) {
         Chest *closed_chest_ptr = is_having_closed_chest(new_player_x, new_player_y, map);
         // Enemy *alive_enemy_ptr = is_having_alive_enemy(new_player_x, new_player_y, map);
-    
+
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             if (map->player.current_floor_kills_count < map->kills_to_go_count) {
                 send_level_map_message("Недостаточно врагов побеждено!", MSG_WARNING, map);
                 return ACTION_NONE;
             }
-        
+
             return ACTION_NEXT_FLOOR;
 
         } else if (closed_chest_ptr) {
