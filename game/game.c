@@ -8,6 +8,7 @@
 #include "map/show/show.h"
 #include "messages/messages.h"
 #include "common/common.h"
+#include "battle/battle.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,7 +51,7 @@ void do_inventory_menu(Player *player) {
     show_inventory(&player->inventory);
 
     char ch = get_one_user_char("\n<Число - выбрать предмет; q - выход> ");
-    
+
     // На самом деле, выход выход - любой символ, пхпхпх...
     if (ch == 'q') {
         return;
@@ -203,7 +204,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
                 send_level_map_message("Недостаточно врагов побеждено!", MSG_WARNING, map);
                 return ACTION_NONE;
             }
-        
+
             return ACTION_NEXT_FLOOR;
 
         } else if (alive_enemy_ptr) {
@@ -214,13 +215,14 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
                 map->player.kills_count++;
                 map->player.current_floor_kills_count++;
 
-                snprintf(msg, sizeof(msg), "Победа! %s повреждён.", alive_enemy_ptr->name);
+                snprintf(msg, sizeof(msg), "Победа! %s повержен", alive_enemy_ptr->name);
                 send_level_map_message(msg, MSG_UNCOMMON, map);
 
-                map->player.position.x = new_player_x;
-                map->player.position.y = new_player_y;
-                clear_from_fog_around(new_player_x, new_player_y, map);
-                return ACTION_MOVED;
+                // map->player.position.x = new_player_x;
+                // map->player.position.y = new_player_y;
+                // clear_from_fog_around(new_player_x, new_player_y, map);
+                // return ACTION_MOVED;
+                return ACTION_NONE;
             }
 
             send_level_map_message("Поражение... Игра окончена.", MSG_WARNING, map);
