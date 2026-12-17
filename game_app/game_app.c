@@ -36,7 +36,7 @@ int run_app(int game_map_size) {
         switch (user_menu_point) {
             case NEW_GAME_POINT:
                 log_message("Игра началась!");
-                if (run_game(game_map_size, 1) == 1) return 1;
+                if (run_game(game_map_size, 1, 5) == 1) return 1;
                 log_message("Игра завершена!");
                 break;
 

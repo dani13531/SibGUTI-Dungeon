@@ -2,7 +2,9 @@
 
 #include "items/items.h"
 
-#define MAX_INVENTORY_SIZE 1
+// НЕ МЕНЯТЬ!!!
+// Для упрощения в многих местах учитывается, что индексы предметов в рюкзаке - ЦИФРЫ (то есть от 0 до 9 вкл.)
+#define MAX_INVENTORY_SIZE 10
 
 typedef struct Inventory {
     InventoryItem items[MAX_INVENTORY_SIZE];

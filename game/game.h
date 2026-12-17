@@ -23,13 +23,15 @@ typedef enum ActionResult {
     ACTION_NONE = 0,     // Игрок нажал не ту клавишу или упёрся в стену
     ACTION_MOVED,        // Обычный ход (после него ходят враги)
     ACTION_NEXT_FLOOR,   // Игрок дошёл до выхода!
-    ACTION_EXIT_GAME     // Игрок нажал выход ()
+    ACTION_EXIT_GAME     // Игрок выбрал выход из игры
 } ActionResult;
 
-void use_item(InventoryItem *item, Player *player);
+void use_item(int item_i, Player *player);
 
-void open_chest(Chest *chest, Player *player);
+void do_inventory_menu(Player *player);
+
+void open_chest(Chest *chest, LevelMap *map);
 
 ActionResult game_handle_input(LevelMap *map, char input_char);
 
-int run_game(int size, int start_floor);
+int run_game(int size, int start_floor, int player_hp);

@@ -71,11 +71,9 @@ Chest *is_having_closed_chest(int x, int y, LevelMap *map) {
                 return &map->chests[i];
             }
         }
-
-        return NULL;
     }
 
-    return 0;
+    return NULL;
 }
 
 
@@ -87,11 +85,9 @@ Enemy *is_having_alive_enemy(int x, int y, LevelMap *map) {
                 return &map->enemies[i];
             }
         }
-
-        return NULL;
     }
 
-    return 0;
+    return NULL;
 }
 
 void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count) {
@@ -256,6 +252,13 @@ void clear_from_fog_around(int x, int y, LevelMap *map) {
     }
 }
 
+void send_level_map_message(char *text, MessageFlag flag, LevelMap *map) {
+    snprintf(map->message.text, sizeof(map->message.text), "%s", text);
+    map->message.flag = flag;
+
+    log_message(text);
+}
+
 int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     if (min_size < 5) min_size = 5;
     if (floor < 1) floor = 1;
@@ -304,6 +307,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     map->player = *player;
     map->player.position = map->spawn;
+    map->player.current_floor_kills_count = 0;
 
     // Клетки вокруг персонажа очищаем от тумана:
     clear_from_fog_around(map->player.position.x, map->player.position.y, map);
@@ -312,7 +316,12 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     if (generate_enemies_arr(map) != 0) return 1;
 
-    //
+    // Сообщение о начале игры!
+    char message[sizeof(map->message.text)];
+    snprintf(message, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
+    send_level_map_message(message, MSG_COMMON, map);
+
+    /*
     snprintf(map->message.text, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
 
     char message[sizeof(map->message.text)];
@@ -321,7 +330,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     log_message(message);
 
     map->message.flag = MSG_COMMON;
-    //
+    */
 
     return 0;
 }

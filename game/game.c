@@ -10,14 +10,23 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 
-void use_item(InventoryItem *item, Player *player) {
+
+void use_item(int item_i, Player *player) {
+    InventoryItem *item = &(player->inventory.items[item_i]);
     switch (item->type) {
         case ITEM_WEAPON:
+            InventoryItem tmp_weapon = player->current_weapon;
             player->current_weapon = *item;
+            player->inventory.items[item_i] = tmp_weapon;
+
             break;
         case ITEM_ARMOR:
+            InventoryItem tmp_armor = player->current_armor;
             player->current_armor = *item;
+            player->inventory.items[item_i] = tmp_armor;
+
             break;
         case ITEM_HEAL_POTION:
             player->stats.hp = (player->stats.hp + item->hp_heal);
@@ -25,6 +34,8 @@ void use_item(InventoryItem *item, Player *player) {
             if (player->stats.hp > player->stats.max_hp) {
                 player->stats.hp = player->stats.max_hp;
             }
+
+            player->inventory.items[item_i] = ITEM_NONE;
             break;
 
         case ITEM_NONETYPE:
@@ -33,12 +44,46 @@ void use_item(InventoryItem *item, Player *player) {
     }
 }
 
-void open_chest(Chest *chest, Player *player) {
+void do_inventory_menu(Player *player) {
+    clear_output();
+    show_inventory(&player->inventory);
+
+    char ch = get_one_user_char("\n<Число - выбрать предмет; q - выход> ");
+    
+    // На самом деле, выход выход - любой символ, пхпхпх...
+    if (ch == 'q') {
+        return;
+
+    // без явного unsigned из-за русских букв и др. может возникнуть неопр. поведение...
+    } else if (isdigit((unsigned char)ch)) {
+        int item_i = ch - '0';
+        char message[256];
+        snprintf(message, sizeof(message), "\n<Использовать (0) или выкинуть (1) предмет %s?> ", player->inventory.items[item_i].name);
+        char item_action = get_one_user_char(message);
+        switch (item_action) {
+            case '0':
+                use_item(item_i, player);
+                break;
+
+            case '1':
+                player->inventory.items[item_i] = ITEM_NONE;
+                break;
+        }
+    }
+    fflush(stdout);
+    clear_output();
+}
+
+void open_chest(Chest *chest, LevelMap *map) {
     InventoryItem item = get_random_item();
-    if (add_to_inventory(&item, &player->inventory) == 0) {
+    if (add_to_inventory(&item, &map->player.inventory) == 0) {
         chest->is_closed = 0;
         unsigned int coins = rand() % (MAX_COINS_FROM_CHEST + 1);
-        player->coins += coins;
+        map->player.coins += coins;
+
+        char msg[sizeof(map->message.text)];
+        snprintf(msg, sizeof(msg), "Сундук открыт! Найдено: %s и %u монет! (i - рюкзак)", item.name, coins);
+        send_level_map_message(msg, MSG_UNCOMMON, map);
     }
 }
 
@@ -61,6 +106,10 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
             break;
         case EXIT_GAME:
             return ACTION_EXIT_GAME;
+
+        case INVENTORY:
+            do_inventory_menu(&map->player);
+            return ACTION_NONE;
     }
 
     int new_player_x = map->player.position.x + player_x_change;
@@ -74,7 +123,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
             return ACTION_NEXT_FLOOR;
 
         } else if (closed_chest_ptr) {
-            open_chest(closed_chest_ptr, &map->player);
+            open_chest(closed_chest_ptr, map);
         }
 
         map->player.position.x = new_player_x;
@@ -89,11 +138,11 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     return ACTION_NONE;
 }
 
-int run_game(int size, int start_floor) {
+int run_game(int size, int start_floor, int player_hp) {
     PlayerStats start_player_stats = {
         .damage = 0,
-        .hp = 5,
-        .max_hp = 5,
+        .hp = player_hp,
+        .max_hp = player_hp,
         .defence = 0,
         .crit_chance = 0
     };
@@ -104,7 +153,8 @@ int run_game(int size, int start_floor) {
         .current_weapon = START_WEAPON,
         .current_armor = START_ARMOR,
         .coins = 0,
-        .kills_count = 0
+        .kills_count = 0,
+        .current_floor_kills_count = 0
     };
 
     LevelMap level_map;

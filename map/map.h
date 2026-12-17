@@ -17,7 +17,7 @@ enum map_flags {
 };
 
 typedef struct LevelMapMessage {
-    char text[128];
+    char text[256];
     MessageFlag flag;
 } LevelMapMessage;
 
@@ -74,6 +74,8 @@ int generate_enemies_arr(LevelMap *map);
 void clear_from_fog(int x, int y, LevelMap *map);
 
 void clear_from_fog_around(int x, int y, LevelMap *map);
+
+void send_level_map_message(char *text, MessageFlag flag, LevelMap *map);
 
 // Использовать так: if (generate_map(...) != 0) return 1; (ошибка выделения памяти)
 int generate_map(LevelMap *map, int min_size, int floor, Player *player);

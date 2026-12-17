@@ -21,6 +21,7 @@ typedef struct Player {
     InventoryItem current_armor;
     unsigned int coins;
     int kills_count;
+    int current_floor_kills_count;
 } Player;
 
 // Возвращает реальные текущие характеристики игрока
