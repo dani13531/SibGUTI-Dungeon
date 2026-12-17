@@ -2,8 +2,6 @@
 
 #include "common/common.h"
 
-typedef struct Player Player;
-
 #define MAX_SIZEOF_NAME_ENEMY 64
 
 typedef struct EnemyStats {
@@ -43,6 +41,3 @@ typedef struct Enemy {
 }
 
 Enemy generate_random_enemy(int floor);
-
-// 1 - игрок победил, 0 - враг победил
-int start_battle(Player *player, Enemy *enemy);
