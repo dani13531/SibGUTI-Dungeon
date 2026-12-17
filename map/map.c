@@ -63,24 +63,32 @@ int is_fog(int x, int y, LevelMap *map) {
     return 0;
 }
 
-int is_having_closed_chest(int x, int y, LevelMap *map) {
+Chest *is_having_closed_chest(int x, int y, LevelMap *map) {
     if (map->chests != NULL) {
         for (int i = 0; i < map->chests_count; i++) {
             Chest chest = map->chests[i];
-            if (chest.is_closed && is_points_equal(&chest.position, &(Point){ .x = x, .y = y })) return 1;
+            if (chest.is_closed && is_points_equal(&chest.position, &(Point){ .x = x, .y = y })) {
+                return &map->chests[i];
+            }
         }
+
+        return NULL;
     }
 
     return 0;
 }
 
 
-int is_having_alive_enemy(int x, int y, LevelMap *map) {
+Enemy *is_having_alive_enemy(int x, int y, LevelMap *map) {
     if (map->enemies != NULL) {
         for (int i = 0; i < map->enemies_count; i++) {
             Enemy enemy = map->enemies[i];
-            if (enemy.is_alive && is_points_equal(&enemy.position, &(Point){ .x = x, .y = y })) return 1;
+            if (enemy.is_alive && is_points_equal(&enemy.position, &(Point){ .x = x, .y = y })) {
+                return &map->enemies[i];
+            }
         }
+
+        return NULL;
     }
 
     return 0;
@@ -304,6 +312,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     if (generate_enemies_arr(map) != 0) return 1;
 
+    //
     snprintf(map->message.text, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
 
     char message[sizeof(map->message.text)];
@@ -312,6 +321,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     log_message(message);
 
     map->message.flag = MSG_COMMON;
+    //
 
     return 0;
 }

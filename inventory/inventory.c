@@ -15,11 +15,16 @@ Inventory get_empty_inventory(void) {
 // Добавление предмета в инвентарь.
 // Проверяет, не переполнен ли инвентарь.
 // Возвращает 0 при успехе, 1 если места нет.
-int inventory_add(Inventory *inv, InventoryItem *item) {
+int add_to_inventory(InventoryItem *item, Inventory *inv) {
     if (inv->normal_items_count >= MAX_INVENTORY_SIZE) {
         return 1;
     }
-    inv->items[inv->normal_items_count] = *item;
+
+    for (int i = 0; i < MAX_INVENTORY_SIZE; i++) {
+        if (inv->items[i].type == ITEM_NONETYPE) {
+            inv->items[i] = *item;
+        }
+    }
     inv->normal_items_count++;
 
     return 0;

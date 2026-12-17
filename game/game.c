@@ -9,6 +9,7 @@
 #include "common/common.h"
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 void use_item(InventoryItem *item, Player *player) {
     switch (item->type) {
@@ -29,6 +30,15 @@ void use_item(InventoryItem *item, Player *player) {
         case ITEM_NONETYPE:
         default:
             break;
+    }
+}
+
+void open_chest(Chest *chest, Player *player) {
+    InventoryItem item = get_random_item();
+    if (add_to_inventory(&item, &player->inventory) == 0) {
+        chest->is_closed = 0;
+        unsigned int coins = rand() % (MAX_COINS_FROM_CHEST + 1);
+        player->coins += coins;
     }
 }
 
@@ -57,8 +67,14 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     int new_player_y = map->player.position.y + player_y_change;
 
     if (!is_wall(new_player_x, new_player_y, map)) {
+        Chest *closed_chest_ptr = is_having_closed_chest(new_player_x, new_player_y, map);
+        // Enemy *alive_enemy_ptr = is_having_alive_enemy(new_player_x, new_player_y, map);
+    
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             return ACTION_NEXT_FLOOR;
+
+        } else if (closed_chest_ptr) {
+            open_chest(closed_chest_ptr, &map->player);
         }
 
         map->player.position.x = new_player_x;

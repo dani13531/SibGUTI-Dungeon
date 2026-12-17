@@ -57,11 +57,11 @@ int is_space(int x, int y, LevelMap *map);
 // 1 - если клетка покрыта туманом, 0 - если нет
 int is_fog(int x, int y, LevelMap *map);
 
-// 1 - если в клетке есть закрытый сундук, 0 - если нет
-int is_having_closed_chest(int x, int y, LevelMap *map);
+// Возвращает указатель на сундук (NULL - если закрытого сундука там нет)
+Chest *is_having_closed_chest(int x, int y, LevelMap *map);
 
-// 1 - если в клетке есть живой враг, 0 - если нет
-int is_having_alive_enemy(int x, int y, LevelMap *map);
+// Возвращает указатель на врага (NULL - если живого врага там нет)
+Enemy *is_having_alive_enemy(int x, int y, LevelMap *map);
 
 void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count);
 

@@ -6,6 +6,8 @@
 #define START_WEAPON (InventoryItem) { .name = "Кулак", .type = ITEM_WEAPON, .damage = 1, .crit_chance = 0.0}
 #define START_ARMOR (InventoryItem) { .name = "Лёгкое ничего", .type = ITEM_ARMOR, .hp_bonus = 0, .defence = 0}
 
+#define MAX_COINS_FROM_CHEST 30
+
 enum input_chars {
     UP = 'w',
     LEFT = 'a',
@@ -25,6 +27,8 @@ typedef enum ActionResult {
 } ActionResult;
 
 void use_item(InventoryItem *item, Player *player);
+
+void open_chest(Chest *chest, Player *player);
 
 ActionResult game_handle_input(LevelMap *map, char input_char);
 
