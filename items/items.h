@@ -22,7 +22,7 @@ typedef struct InventoryItem {
 
 } InventoryItem;
 
-// ага.
+// ага. дадада.
 #define ITEM_NONE (InventoryItem) { .name = "[Пусто]", .type = ITEM_NONETYPE}
 
 #define ITEM_SWORD (InventoryItem) { .name = "Великий Меч", .type = ITEM_WEAPON, .damage = 3, .crit_chance = 0.2}
