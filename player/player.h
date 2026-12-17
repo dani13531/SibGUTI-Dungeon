@@ -26,3 +26,5 @@ typedef struct Player {
 
 // Возвращает реальные текущие характеристики игрока
 PlayerStats get_real_stats(Player *player);
+
+void show_real_stats(Player *player);

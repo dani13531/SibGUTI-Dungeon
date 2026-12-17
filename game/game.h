@@ -7,6 +7,7 @@
 #define START_ARMOR (InventoryItem) { .name = "Лёгкое ничего", .type = ITEM_ARMOR, .hp_bonus = 0, .defence = 0}
 
 #define MAX_COINS_FROM_CHEST 30
+#define UPGRADE_COST 5
 
 enum input_chars {
     UP = 'w',
@@ -15,6 +16,8 @@ enum input_chars {
     DOWN = 's',
     INTERACT = 'o',
     INVENTORY = 'i',
+    STATS = 'p',
+    UPGRADE = 'u',
     HELP = 'h',
     EXIT_GAME = 'q'
 };
@@ -29,6 +32,10 @@ typedef enum ActionResult {
 void use_item(int item_i, Player *player);
 
 void do_inventory_menu(Player *player);
+
+void do_stats_menu(Player *player);
+
+void do_upgrade_menu(Player *player);
 
 void open_chest(Chest *chest, LevelMap *map);
 

@@ -23,6 +23,7 @@ typedef struct BattleInput {
 
 typedef struct BattleView {
     const char *enemy_name;
+    const char *weapon_name;
     int enemy_hp;
     int enemy_max_hp;
     int player_hp;
@@ -35,6 +36,7 @@ typedef struct BattleView {
     int code_pos;
     int ticks_to_hit;
     int flash;
+    int last_hit;
     int player_damage;
 } BattleView;
 
@@ -78,38 +80,35 @@ static void battle_input_stop(BattleInput *in) {
     in->active = 0;
 }
 
-static const char *random_enemy_name(void) {
-    const char *names[] = {"Slime", "Krysa", "Skelet", "Goblin", "Prizrak"};
-    int n = (int)(sizeof(names) / sizeof(names[0]));
-    return names[rand() % n];
-}
-
-// Serjey! Ostavil po osnove, no nemnogo podpravil pod 5 etazhey
-EnemyStats get_random_enemy_stats(int floor) {
+// Pod novuyu main: berem gotovyh vragov kapitana i masshtabiruem pod etazh
+Enemy generate_random_enemy(int floor) {
     if (floor < 1) floor = 1;
     if (floor > 5) floor = 5;
 
-    EnemyStats stats = {
-        .damage = 1 + floor / 2,
-        .hp = 3 + floor * 2,
-        .max_hp = 3 + floor * 2,
-        .defence = floor / 3,
-        .crit_chance = ((float) floor) / 20.0f
-    };
+    int i = rand() % DEFINED_ENEMIES_COUNT;
+    Enemy enemy = DEFINED_ENEMIES[i];
 
-    return stats;
-}
+    enemy.stats.damage *= floor;
+    enemy.stats.hp *= floor;
+    enemy.stats.max_hp *= floor;
+    enemy.stats.defence *= floor;
+    enemy.stats.crit_chance *= floor;
 
-Enemy generate_random_enemy(int floor) {
-    Enemy enemy;
+    // chtoby crit ne stal 250% na 5 etazhe
+    if (enemy.stats.crit_chance > 1.0f) enemy.stats.crit_chance = 1.0f;
 
-    enemy.name = random_enemy_name();
-    enemy.stats = get_random_enemy_stats(floor);
     enemy.position.x = 0;
     enemy.position.y = 0;
     enemy.is_alive = 1;
 
     return enemy;
+}
+
+// Dlina kapchi zavisit TOLKO ot oruzhiya (ne ot proluchki)
+static int captcha_len_for(int weapon_damage) {
+    if (weapon_damage >= 3) return 5;   // mech / nunchaki
+    if (weapon_damage >= 2) return 4;   // kopeyo
+    return 3;                           // kulak / palochka
 }
 
 static void make_code(char *buf, int len) {
@@ -120,13 +119,6 @@ static void make_code(char *buf, int len) {
         buf[i] = bukvy[rand() % n];
     }
     buf[len] = '\0';
-}
-
-static int code_len_for(int enemy_max_hp) {
-    int len = 3 + enemy_max_hp / 7;
-    if (len < 3) len = 3;
-    if (len > 5) len = 5;
-    return len;
 }
 
 static int roll_chance(float chance) {
@@ -175,6 +167,9 @@ static void draw_battle(const BattleView *v) {
     print_bar("YOU", v->player_hp, v->player_max_hp, 24, COLOR_GREEN);
     print_bar("SHIELD", v->shield, v->shield_max, 24, COLOR_BLUE);
 
+    printf("\n WEAPON: %s | uron za polnyi kod: %d | kod: %d bukv\n",
+           v->weapon_name, v->player_damage, v->code_len);
+
     printf("\n CODE  : ");
     for (int i = 0; i < v->code_len; i++) {
         if (i < v->code_pos) {
@@ -200,11 +195,17 @@ static void draw_battle(const BattleView *v) {
     for (int i = timer_filled; i < ENEMY_HIT_TICKS; i++) printf(".");
     printf("] %.1f sec\n", (float)v->ticks_to_hit * BATTLE_TICK_MS / 1000.0f);
 
+    if (v->last_hit > 0) {
+        printf("\n%s VASH UDAR! Vrag poluchil %d urona.%s\n",
+               COLOR_GREEN, v->last_hit, COLOR_RESET);
+    }
+
     if (v->flash > 0) {
         printf("\n%s POSLEDNIY UDAR! (krasnyi mig)%s\n", COLOR_RED_BG, COLOR_RESET);
     }
 
-    printf("\n Pravilnaya bukva = +%d urona. Ne verno = kod zbroshen.\n", v->player_damage);
+    printf("\n Polnyi kod = odin udar. Ne verno = kod nachinaem snova.\n");
+    printf(" SHIELD - eto bonus HP ot bronii (uzhe uchten v YOU).\n");
     fflush(stdout);
 }
 
@@ -212,44 +213,56 @@ int start_battle(Player *player, Enemy *enemy) {
     BattleInput input;
     BattleView view;
 
-    int code_len = code_len_for(enemy->stats.max_hp);
+    PlayerStats st = get_real_stats(player);
+
+    int armor_hp = player->current_armor.hp_bonus;
+    int hp = st.hp;                 // real HP = baza + bonus broni
+    int max_hp = st.max_hp;
+
+    int player_damage = st.damage;  // oruzhie + proluchka
+    if (player_damage < 1) player_damage = 1;
+
+    float player_crit = st.crit_chance;
+    int player_defence = st.defence;
+
+    // Malenkaya poshchada: goblin s 5 uronom ne dolzhen ubivat s odnogo udara
+    int raw_enemy_damage = (enemy->stats.damage + 2) / 3;
+
+    int code_len = captcha_len_for(player->current_weapon.damage);
     char code[MAX_CODE_LEN];
     int code_pos = 0;
 
     int dealt = 0;
     int ticks_to_hit = ENEMY_HIT_TICKS;
     int flash = 0;
+    int last_hit = 0;
     int result = 0;
-
-    int player_damage = player->stats.damage + player->current_weapon.damage;
-    if (player_damage < 1) player_damage = 1;
-
-    int player_defence = player->stats.defence + player->current_armor.defence;
-    int shield_max = player->current_armor.hp_bonus;
-    int shield = shield_max;
 
     make_code(code, code_len);
     battle_input_start(&input);
 
-    while (player->stats.hp > 0 && enemy->stats.hp > 0) {
+    while (hp > 0 && enemy->stats.hp > 0) {
         if (flash > 0) flash--;
 
         view.enemy_name = enemy->name;
+        view.weapon_name = player->current_weapon.name;
         view.enemy_hp = enemy->stats.hp;
         view.enemy_max_hp = enemy->stats.max_hp;
-        view.player_hp = player->stats.hp;
-        view.player_max_hp = player->stats.max_hp;
-        view.shield = shield;
-        view.shield_max = shield_max;
+        view.player_hp = hp;
+        view.player_max_hp = max_hp;
+        view.shield = armor_hp;
+        view.shield_max = armor_hp;
         view.dealt = dealt;
         view.code_len = code_len;
         view.code_pos = code_pos;
         view.ticks_to_hit = ticks_to_hit;
         view.flash = flash;
+        view.last_hit = last_hit;
         view.player_damage = player_damage;
         memcpy(view.code, code, (size_t)code_len + 1);
 
         draw_battle(&view);
+        last_hit = 0;
 
         char ch = 0;
         if (battle_input_read(&input, &ch, BATTLE_TICK_MS)) {
@@ -259,24 +272,28 @@ int start_battle(Player *player, Enemy *enemy) {
 
             if (ch != 0) {
                 if (ch == code[code_pos]) {
-                    int dmg = player_damage;
+                    code_pos++;   // poka tolko podsvetka, urona eshche net
 
-                    if (roll_chance(player->stats.crit_chance + player->current_weapon.crit_chance)) {
-                        dmg *= 2;
-                    }
-
-                    dealt += dmg;
-                    enemy->stats.hp -= dmg;
-                    if (enemy->stats.hp < 0) enemy->stats.hp = 0;
-
-                    code_pos++;
                     if (code_pos >= code_len) {
+                        // vot teper odin udar za ves kod
+                        int dmg = player_damage;
+
+                        if (roll_chance(player_crit)) {
+                            dmg *= 2;
+                        }
+
+                        dealt += dmg;
+                        enemy->stats.hp -= dmg;
+                        if (enemy->stats.hp < 0) enemy->stats.hp = 0;
+
+                        last_hit = dmg;
+                        flash = 3;
+
                         make_code(code, code_len);
                         code_pos = 0;
                     }
                 } else {
-                    make_code(code, code_len);
-                    code_pos = 0;
+                    code_pos = 0;   // ne udar, prosto nachinaem kod snova
                     flash = 2;
                 }
             }
@@ -284,20 +301,14 @@ int start_battle(Player *player, Enemy *enemy) {
 
         ticks_to_hit--;
         if (ticks_to_hit <= 0 && enemy->stats.hp > 0) {
-            int dmg = calc_damage(enemy->stats.damage, player_defence);
+            int dmg = calc_damage(raw_enemy_damage, player_defence);
 
             if (roll_chance(enemy->stats.crit_chance)) {
                 dmg *= 2;
             }
 
-            if (shield > 0) {
-                int absorbed = (shield < dmg) ? shield : dmg;
-                shield -= absorbed;
-                dmg -= absorbed;
-            }
-
-            player->stats.hp -= dmg;
-            if (player->stats.hp < 0) player->stats.hp = 0;
+            hp -= dmg;
+            if (hp < 0) hp = 0;
 
             ticks_to_hit = ENEMY_HIT_TICKS;
             flash = 3;
@@ -306,7 +317,11 @@ int start_battle(Player *player, Enemy *enemy) {
 
     battle_input_stop(&input);
 
-    if (player->stats.hp > 0 && enemy->stats.hp <= 0) {
+    // vozvrashchaem bazovoe HP: get_real_stats uzhe dobavlyal bonus broni
+    player->stats.hp = hp - armor_hp;
+    if (player->stats.hp < 0) player->stats.hp = 0;
+
+    if (hp > 0 && enemy->stats.hp <= 0) {
         enemy->is_alive = 0;
         result = 1;
     } else {
@@ -314,26 +329,28 @@ int start_battle(Player *player, Enemy *enemy) {
     }
 
     view.enemy_name = enemy->name;
+    view.weapon_name = player->current_weapon.name;
     view.enemy_hp = enemy->stats.hp;
     view.enemy_max_hp = enemy->stats.max_hp;
-    view.player_hp = player->stats.hp;
-    view.player_max_hp = player->stats.max_hp;
-    view.shield = shield;
-    view.shield_max = shield_max;
+    view.player_hp = hp;
+    view.player_max_hp = max_hp;
+    view.shield = armor_hp;
+    view.shield_max = armor_hp;
     view.dealt = dealt;
     view.code_len = code_len;
     view.code_pos = code_pos;
     view.ticks_to_hit = ticks_to_hit;
     view.flash = 0;
+    view.last_hit = last_hit;
     view.player_damage = player_damage;
     memcpy(view.code, code, (size_t)code_len + 1);
 
     draw_battle(&view);
 
     if (result) {
-        printf("\n%s POVEDA! %s povrezden. %s\n", COLOR_YELLOW, enemy->name, COLOR_RESET);
+        printf("\n%s POVEDA! %s povrezden.%s\n", COLOR_YELLOW, enemy->name, COLOR_RESET);
     } else {
-        printf("\n%s PORAZHENIE... %s\n", COLOR_RED, COLOR_RESET);
+        printf("\n%s PORAZHENIE...%s\n", COLOR_RED, COLOR_RESET);
     }
 
     printf(" Nazhmite lyubuyu klavishu...");
