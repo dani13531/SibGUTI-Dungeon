@@ -89,7 +89,7 @@ void do_upgrade_menu(Player *player) {
         clear_output();
 
         char inv_header[128];
-        snprintf(inv_header, sizeof(inv_header), "\n--- ПРОКАЧКА (Цена: %d монет | На счету: %u) ---\n\n", UPGRADE_COST, player->coins);
+        snprintf(inv_header, sizeof(inv_header), "--- ПРОКАЧКА (Цена: %d монет | На счету: %u) ---\n\n", UPGRADE_COST, player->coins);
         print_colored_text(inv_header, COLOR_MAGENTA);
         printf("1. +1 Урон 🗡️\n");
         printf("2. +1%% Крит. шанс ✨\n");
@@ -99,6 +99,10 @@ void do_upgrade_menu(Player *player) {
         char ch = get_one_user_char("\n<1-4 - улучшить; q - выход> ");
 
         if (ch == 'q') {
+            break;
+        }
+
+        if (ch < '1' || ch > '4') {
             break;
         }
 
@@ -194,6 +198,11 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
         // Enemy *alive_enemy_ptr = is_having_alive_enemy(new_player_x, new_player_y, map);
     
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
+            if (map->player.current_floor_kills_count < map->kills_to_go_count) {
+                send_level_map_message("Недостаточно врагов побеждено!", MSG_WARNING, map);
+                return ACTION_NONE;
+            }
+        
             return ACTION_NEXT_FLOOR;
 
         } else if (closed_chest_ptr) {
