@@ -214,7 +214,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
                 map->player.kills_count++;
                 map->player.current_floor_kills_count++;
 
-                snprintf(msg, sizeof(msg), "Pobeda! %s povrezden.", alive_enemy_ptr->name);
+                snprintf(msg, sizeof(msg), "Победа! %s повреждён.", alive_enemy_ptr->name);
                 send_level_map_message(msg, MSG_UNCOMMON, map);
 
                 map->player.position.x = new_player_x;
@@ -223,7 +223,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
                 return ACTION_MOVED;
             }
 
-            send_level_map_message("Porazhenie... Igra okonchena.", MSG_WARNING, map);
+            send_level_map_message("Поражение... Игра окончена.", MSG_WARNING, map);
             return ACTION_EXIT_GAME;
 
         } else if (closed_chest_ptr) {

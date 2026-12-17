@@ -12,10 +12,10 @@
 #include "player/player.h"
 
 #define BATTLE_TICK_MS 100
-#define ENEMY_HIT_TICKS 25
+#define ENEMY_HIT_TICKS 30
 #define MAX_CODE_LEN 8
 
-// "vremennyi" vvod: chitaem odnu bukvu, no ne zhdem Enter
+// Ввод без Enter: читаем одну букву сразу
 typedef struct BattleInput {
     int active;
     struct termios old_t;
@@ -80,7 +80,7 @@ static void battle_input_stop(BattleInput *in) {
     in->active = 0;
 }
 
-// Pod novuyu main: berem gotovyh vragov kapitana i masshtabiruem pod etazh
+// Берём готовых врагов капитана и масштабируем под этаж
 Enemy generate_random_enemy(int floor) {
     if (floor < 1) floor = 1;
     if (floor > 5) floor = 5;
@@ -94,7 +94,7 @@ Enemy generate_random_enemy(int floor) {
     enemy.stats.defence *= floor;
     enemy.stats.crit_chance *= floor;
 
-    // chtoby crit ne stal 250% na 5 etazhe
+    // чтобы крит не стал 250% на 5 этаже
     if (enemy.stats.crit_chance > 1.0f) enemy.stats.crit_chance = 1.0f;
 
     enemy.position.x = 0;
@@ -104,7 +104,7 @@ Enemy generate_random_enemy(int floor) {
     return enemy;
 }
 
-// Dlina kapchi zavisit TOLKO ot oruzhiya (ne ot proluchki)
+// Длина капчи зависит ТОЛЬКО от оружия (не от прокачки)
 static int captcha_len_for(int weapon_damage) {
     if (weapon_damage >= 3) return 5;   // mech / nunchaki
     if (weapon_damage >= 2) return 4;   // kopeyo
@@ -142,7 +142,7 @@ static void print_bar(const char *label, int cur, int max, int width, const char
     if (filled < 0) filled = 0;
     if (filled > width) filled = width;
 
-    printf("%-7s [", label);
+    printf("%s [", label);
     printf("%s", color);
     for (int i = 0; i < filled; i++) printf("#");
     printf("%s", COLOR_RESET);
@@ -155,22 +155,22 @@ static void draw_battle(const BattleView *v) {
 
     if (v->flash > 0) printf("%s", COLOR_RED_BG);
     printf("============================================================\n");
-    printf(" BATTLE: %s\n", v->enemy_name);
+    printf(" БОЙ: %s\n", v->enemy_name);
     printf("============================================================");
     if (v->flash > 0) printf("%s", COLOR_RESET);
     printf("\n\n");
 
     const char *enemy_color = (v->flash > 0) ? COLOR_RED : COLOR_YELLOW;
 
-    print_bar("ENEMY", v->enemy_hp, v->enemy_max_hp, 24, enemy_color);
-    print_bar("DEALT", v->dealt, v->enemy_max_hp, 24, COLOR_GREEN);
-    print_bar("YOU", v->player_hp, v->player_max_hp, 24, COLOR_GREEN);
-    print_bar("SHIELD", v->shield, v->shield_max, 24, COLOR_BLUE);
+    print_bar("ВРАГ   ", v->enemy_hp, v->enemy_max_hp, 24, enemy_color);
+    print_bar("НАНОС  ", v->dealt, v->enemy_max_hp, 24, COLOR_GREEN);
+    print_bar("ТЫ     ", v->player_hp, v->player_max_hp, 24, COLOR_GREEN);
+    print_bar("ЩИТ    ", v->shield, v->shield_max, 24, COLOR_BLUE);
 
-    printf("\n WEAPON: %s | uron za polnyi kod: %d | kod: %d bukv\n",
+    printf("\n ОРУЖИЕ: %s | урон за полный код: %d | код: %d букв\n",
            v->weapon_name, v->player_damage, v->code_len);
 
-    printf("\n CODE  : ");
+    printf("\n КОД   : ");
     for (int i = 0; i < v->code_len; i++) {
         if (i < v->code_pos) {
             printf("%s%c%s", COLOR_GREEN, v->code[i], COLOR_RESET);
@@ -179,7 +179,7 @@ static void draw_battle(const BattleView *v) {
         }
     }
 
-    printf("\n ENTER : ");
+    printf("\n ВВОД  : ");
     for (int i = 0; i < v->code_len; i++) {
         if (i < v->code_pos) printf("%c", v->code[i]);
         else printf("_");
@@ -190,22 +190,22 @@ static void draw_battle(const BattleView *v) {
     if (timer_filled < 0) timer_filled = 0;
     if (timer_filled > ENEMY_HIT_TICKS) timer_filled = ENEMY_HIT_TICKS;
 
-    printf(" HIT IN: [");
+    printf(" УДАР ЧЕРЕЗ: [");
     for (int i = 0; i < timer_filled; i++) printf("#");
     for (int i = timer_filled; i < ENEMY_HIT_TICKS; i++) printf(".");
-    printf("] %.1f sec\n", (float)v->ticks_to_hit * BATTLE_TICK_MS / 1000.0f);
+    printf("] %.1f сек\n", (float)v->ticks_to_hit * BATTLE_TICK_MS / 1000.0f);
 
     if (v->last_hit > 0) {
-        printf("\n%s VASH UDAR! Vrag poluchil %d urona.%s\n",
+        printf("\n%s ВАШ УДАР! Враг получил %d урона.%s\n",
                COLOR_GREEN, v->last_hit, COLOR_RESET);
     }
 
     if (v->flash > 0) {
-        printf("\n%s POSLEDNIY UDAR! (krasnyi mig)%s\n", COLOR_RED_BG, COLOR_RESET);
+        printf("\n%s ПОСЛЕДНИЙ УДАР! (красная вспышка)%s\n", COLOR_RED_BG, COLOR_RESET);
     }
 
-    printf("\n Polnyi kod = odin udar. Ne verno = kod nachinaem snova.\n");
-    printf(" SHIELD - eto bonus HP ot bronii (uzhe uchten v YOU).\n");
+    printf("\n Полный код = один удар. Ошибка = начинаем код заново.\n");
+    printf(" ЩИТ - это бонус HP от брони (уже учтён в полоске ТЫ).\n");
     fflush(stdout);
 }
 
@@ -225,7 +225,7 @@ int start_battle(Player *player, Enemy *enemy) {
     float player_crit = st.crit_chance;
     int player_defence = st.defence;
 
-    // Malenkaya poshchada: goblin s 5 uronom ne dolzhen ubivat s odnogo udara
+    // Небольшая пощада: гоблин с 5 урона не должен убивать с одного удара
     int raw_enemy_damage = (enemy->stats.damage + 2) / 3;
 
     int code_len = captcha_len_for(player->current_weapon.damage);
@@ -272,10 +272,10 @@ int start_battle(Player *player, Enemy *enemy) {
 
             if (ch != 0) {
                 if (ch == code[code_pos]) {
-                    code_pos++;   // poka tolko podsvetka, urona eshche net
+                    code_pos++;   // пока только подсветка, урона ещё нет
 
                     if (code_pos >= code_len) {
-                        // vot teper odin udar za ves kod
+                        // вот теперь один удар за весь код
                         int dmg = player_damage;
 
                         if (roll_chance(player_crit)) {
@@ -293,7 +293,7 @@ int start_battle(Player *player, Enemy *enemy) {
                         code_pos = 0;
                     }
                 } else {
-                    code_pos = 0;   // ne udar, prosto nachinaem kod snova
+                    code_pos = 0;   // не удар, просто начинаем код заново
                     flash = 2;
                 }
             }
@@ -317,7 +317,7 @@ int start_battle(Player *player, Enemy *enemy) {
 
     battle_input_stop(&input);
 
-    // vozvrashchaem bazovoe HP: get_real_stats uzhe dobavlyal bonus broni
+    // Возвращаем базовое HP: get_real_stats уже добавлял бонус брони
     player->stats.hp = hp - armor_hp;
     if (player->stats.hp < 0) player->stats.hp = 0;
 
@@ -348,12 +348,12 @@ int start_battle(Player *player, Enemy *enemy) {
     draw_battle(&view);
 
     if (result) {
-        printf("\n%s POVEDA! %s povrezden.%s\n", COLOR_YELLOW, enemy->name, COLOR_RESET);
+        printf("\n%s ПОБЕДА! %s повреждён.%s\n", COLOR_YELLOW, enemy->name, COLOR_RESET);
     } else {
-        printf("\n%s PORAZHENIE...%s\n", COLOR_RED, COLOR_RESET);
+        printf("\n%s ПОРАЖЕНИЕ...%s\n", COLOR_RED, COLOR_RESET);
     }
 
-    printf(" Nazhmite lyubuyu klavishu...");
+    printf(" Нажмите любую клавишу...");
     fflush(stdout);
     get_one_user_char(NULL);
 

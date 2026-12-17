@@ -44,5 +44,5 @@ typedef struct Enemy {
 
 Enemy generate_random_enemy(int floor);
 
-// 1 - igrok pobedil, 0 - vrag pobedil
+// 1 - игрок победил, 0 - враг победил
 int start_battle(Player *player, Enemy *enemy);
