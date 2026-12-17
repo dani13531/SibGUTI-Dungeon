@@ -207,6 +207,7 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
 
         } else if (closed_chest_ptr) {
             open_chest(closed_chest_ptr, map);
+            return ACTION_NONE;
         }
 
         map->player.position.x = new_player_x;
