@@ -4,6 +4,7 @@
 #include "player/player.h"
 #include "items/items.h"
 #include "inventory/inventory.h"
+#include "enemies/enemies.h"
 #include "map/show/show.h"
 #include "messages/messages.h"
 #include "common/common.h"
@@ -115,12 +116,32 @@ ActionResult game_handle_input(LevelMap *map, char input_char) {
     int new_player_x = map->player.position.x + player_x_change;
     int new_player_y = map->player.position.y + player_y_change;
 
-    if (!is_wall(new_player_x, new_player_y, map)) {
+        if (!is_wall(new_player_x, new_player_y, map)) {
         Chest *closed_chest_ptr = is_having_closed_chest(new_player_x, new_player_y, map);
-        // Enemy *alive_enemy_ptr = is_having_alive_enemy(new_player_x, new_player_y, map);
-    
+        Enemy *alive_enemy_ptr = is_having_alive_enemy(new_player_x, new_player_y, map);
+
         if (map->exit.y == new_player_y && map->exit.x == new_player_x) {
             return ACTION_NEXT_FLOOR;
+
+        } else if (alive_enemy_ptr) {
+            int win = start_battle(&map->player, alive_enemy_ptr);
+
+            if (win) {
+                char msg[256];
+                map->player.kills_count++;
+                map->player.current_floor_kills_count++;
+
+                snprintf(msg, sizeof(msg), "Pobeda! %s povrezden.", alive_enemy_ptr->name);
+                send_level_map_message(msg, MSG_UNCOMMON, map);
+
+                map->player.position.x = new_player_x;
+                map->player.position.y = new_player_y;
+                clear_from_fog_around(new_player_x, new_player_y, map);
+                return ACTION_MOVED;
+            }
+
+            send_level_map_message("Porazhenie... Igra okonchena.", MSG_WARNING, map);
+            return ACTION_EXIT_GAME;
 
         } else if (closed_chest_ptr) {
             open_chest(closed_chest_ptr, map);

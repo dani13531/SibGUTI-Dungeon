@@ -2,6 +2,8 @@
 
 #include "common/common.h"
 
+typedef struct Player Player;
+
 // Сергей! Вот то что тут написано, оставь, оно нужно, от него отталкивайся:3
 // имя врага - если надо, то храни его как-то по-другому
 
@@ -28,3 +30,5 @@ typedef struct Enemy {
 EnemyStats get_random_enemy_stats(int floor);
 
 Enemy generate_random_enemy(int floor);
+
+int start_battle(Player *player, Enemy *enemy);
