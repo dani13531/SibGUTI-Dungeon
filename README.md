@@ -33,6 +33,9 @@
 
 ## КАК выглядит игра
  - Гуляем по подземелью:
+
  ![DUNGEON](images/image-1.png)
+ 
  - Битва:
+ 
  ![FIGHT](images/image.png)
