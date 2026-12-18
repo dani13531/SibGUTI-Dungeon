@@ -2,7 +2,7 @@
 
 #include <stddef.h>
 
-#define MAX_SIZEOF_NAME 64
+#define MAX_SIZEOF_NAME_ITEM 64
 
 typedef enum ItemType {
     ITEM_WEAPON,
@@ -12,7 +12,7 @@ typedef enum ItemType {
 } ItemType;
 
 typedef struct InventoryItem {
-    char name[MAX_SIZEOF_NAME];
+    char name[MAX_SIZEOF_NAME_ITEM];
     ItemType type;
     int damage;
     float crit_chance;
@@ -22,7 +22,7 @@ typedef struct InventoryItem {
 
 } InventoryItem;
 
-// ага.
+// ага. дадада.
 #define ITEM_NONE (InventoryItem) { .name = "[Пусто]", .type = ITEM_NONETYPE}
 
 #define ITEM_SWORD (InventoryItem) { .name = "Великий Меч", .type = ITEM_WEAPON, .damage = 3, .crit_chance = 0.2}

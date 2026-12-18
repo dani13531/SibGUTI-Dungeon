@@ -63,27 +63,31 @@ int is_fog(int x, int y, LevelMap *map) {
     return 0;
 }
 
-int is_having_closed_chest(int x, int y, LevelMap *map) {
+Chest *is_having_closed_chest(int x, int y, LevelMap *map) {
     if (map->chests != NULL) {
         for (int i = 0; i < map->chests_count; i++) {
             Chest chest = map->chests[i];
-            if (chest.is_closed && is_points_equal(&chest.position, &(Point){ .x = x, .y = y })) return 1;
+            if (chest.is_closed && is_points_equal(&chest.position, &(Point){ .x = x, .y = y })) {
+                return &map->chests[i];
+            }
         }
     }
 
-    return 0;
+    return NULL;
 }
 
 
-int is_having_alive_enemy(int x, int y, LevelMap *map) {
+Enemy *is_having_alive_enemy(int x, int y, LevelMap *map) {
     if (map->enemies != NULL) {
         for (int i = 0; i < map->enemies_count; i++) {
             Enemy enemy = map->enemies[i];
-            if (enemy.is_alive && is_points_equal(&enemy.position, &(Point){ .x = x, .y = y })) return 1;
+            if (enemy.is_alive && is_points_equal(&enemy.position, &(Point){ .x = x, .y = y })) {
+                return &map->enemies[i];
+            }
         }
     }
 
-    return 0;
+    return NULL;
 }
 
 void generate_walls(int width, int height, int **map_matrix, int v_count, int h_count) {
@@ -214,9 +218,17 @@ int generate_enemies_arr(LevelMap *map) {
             position = generate_random_point(map->width, map->height);
         }
 
+        Enemy enemy = generate_random_enemy(map->floor);
+        enemy.position = position;
+        enemy.is_alive = 1;
+
+        map->enemies[i] = enemy;
+
+        /*
         // Компилятор уже знает, что map->enemies - это указатель на Enemy
         map->enemies[i].position = position; 
         map->enemies[i].is_alive = 1;
+        */
     }
 
     return 0;
@@ -238,6 +250,13 @@ void clear_from_fog_around(int x, int y, LevelMap *map) {
             );
         }
     }
+}
+
+void send_level_map_message(char *text, MessageFlag flag, LevelMap *map) {
+    snprintf(map->message.text, sizeof(map->message.text), "%s", text);
+    map->message.flag = flag;
+
+    log_message(text);
 }
 
 int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
@@ -288,6 +307,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     map->player = *player;
     map->player.position = map->spawn;
+    map->player.current_floor_kills_count = 0;
 
     // Клетки вокруг персонажа очищаем от тумана:
     clear_from_fog_around(map->player.position.x, map->player.position.y, map);
@@ -296,6 +316,12 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
 
     if (generate_enemies_arr(map) != 0) return 1;
 
+    // Сообщение о начале игры!
+    char message[sizeof(map->message.text)];
+    snprintf(message, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
+    send_level_map_message(message, MSG_COMMON, map);
+
+    /*
     snprintf(map->message.text, sizeof(map->message.text), "Добро пожаловать на %d этаж!", floor);
 
     char message[sizeof(map->message.text)];
@@ -304,6 +330,7 @@ int generate_map(LevelMap *map, int min_size, int floor, Player *player) {
     log_message(message);
 
     map->message.flag = MSG_COMMON;
+    */
 
     return 0;
 }

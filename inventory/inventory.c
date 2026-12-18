@@ -15,12 +15,18 @@ Inventory get_empty_inventory(void) {
 // Добавление предмета в инвентарь.
 // Проверяет, не переполнен ли инвентарь.
 // Возвращает 0 при успехе, 1 если места нет.
-int inventory_add(Inventory *inv, InventoryItem *item) {
+int add_to_inventory(InventoryItem *item, Inventory *inv) {
     if (inv->normal_items_count >= MAX_INVENTORY_SIZE) {
         return 1;
     }
-    inv->items[inv->normal_items_count] = *item;
-    inv->normal_items_count++;
+
+    for (int i = 0; i < MAX_INVENTORY_SIZE; i++) {
+        if (inv->items[i].type == ITEM_NONETYPE) {
+            inv->items[i] = *item;
+            inv->normal_items_count++;
+            break;
+        }
+    }
 
     return 0;
 }
@@ -29,11 +35,11 @@ int inventory_add(Inventory *inv, InventoryItem *item) {
 // Выводит на экран содержимое всего инвентаря
 void show_inventory(const Inventory *inv) {
     char inv_header[64];
-    snprintf(inv_header, sizeof(inv_header), "--- ИНВЕНТАРЬ (%d/%d) ---\n", inv->normal_items_count, MAX_INVENTORY_SIZE);
+    snprintf(inv_header, sizeof(inv_header), "--- ИНВЕНТАРЬ (%d/%d) ---\n\n", inv->normal_items_count, MAX_INVENTORY_SIZE);
     print_colored_text(inv_header, COLOR_MAGENTA);
     for (int i = 0; i < MAX_INVENTORY_SIZE; i++) {
         char item_info[256];
         get_item_info(&inv->items[i], item_info, sizeof(item_info));
-        printf("%d. %s", i + 1, item_info);
+        printf("%d. %s\n\n", i, item_info);
     }
 }

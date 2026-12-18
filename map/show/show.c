@@ -65,13 +65,17 @@ void show_map(LevelMap *map) {
     matrix_to_show[map->player.position.y][map->player.position.x] = PLAYER_CHAR;
 
     printf("\033[?2026h"); // Замораживаем экран!
-    set_cursor_home();
+    //set_cursor_home();
+    clear_output();
 
-    printf("Этаж: %-3d | HP: %3d/%-3d | Монеты: %-4d | Осталось победить врагов: %d\n",
+    PlayerStats current_player_stats = get_real_stats(&map->player);
+
+    printf("Этаж: %-3d | HP: %3d/%-3d | Монеты: %-4d | Врагов побеждено: %d/%d\n",
        map->floor,
-       map->player.hp,
-       map->player.max_hp,
+       current_player_stats.hp,
+       current_player_stats.max_hp,
        map->player.coins,
+       map->player.current_floor_kills_count,
        map->kills_to_go_count
     );
 
